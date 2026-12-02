@@ -1,0 +1,47 @@
+---
+// "Good to know": questions people search for, answered on the page, themed
+// per app page like AppFooter. The same questions go into FAQPage JSON-LD via
+// faqSchema() in src/data/seo.ts, passed to Base as `schema`.
+import type { Faq } from '../data/seo';
+
+interface Props {
+  faqs: Faq[];
+  /** Inner width, matching the page's container. */
+  maxWidth: number;
+  /** Colour of the heading and questions. */
+  ink: string;
+  /** Colour of the answers. */
+  body: string;
+  /** Colour of the rule above each question. */
+  rule: string;
+  /** Colour of links in the answers. */
+  link: string;
+  /** Styles for the heading, e.g. the page's display font. */
+  headingStyle?: string;
+  /** Styles for each question, e.g. the page's display font. */
+  questionStyle?: string;
+  /** Styles for the section, e.g. a background. */
+  style?: string;
+  heading?: string;
+  /** No top padding, when the section above already ends with plenty. */
+  flushTop?: boolean;
+}
+
+const { faqs, maxWidth, ink, body, rule, link, headingStyle = '', questionStyle = '', style = '', heading = 'Good to know', flushTop = false } = Astro.props;
+const top = flushTop ? '0' : 'clamp(56px,8vw,112px)';
+---
+
+<section data-section="Good to know" data-screen-label="Good to know" style={style}>
+  <div style={`max-width:${maxWidth}px; margin:0 auto; padding:${top} clamp(20px,4vw,48px) clamp(56px,8vw,112px); display:grid; gap:clamp(28px,4vw,48px)`}>
+    <h2 style={`margin:0; color:${ink}; font-size:clamp(32px,4.5vw,56px); line-height:1.08; ${headingStyle}`}>{heading}</h2>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:clamp(28px,3.5vw,44px) clamp(24px,4vw,56px)">
+      {faqs.map((f) => (
+        <div style={`border-top:1px solid ${rule}; padding-top:18px; display:grid; gap:10px; align-content:start`}>
+          <h3 style={`margin:0; color:${ink}; font-size:19px; line-height:1.3; ${questionStyle}`}>{f.q}</h3>
+          <p style={`margin:0; color:${body}; font-size:16px; line-height:1.6; text-wrap:pretty; --faq-link:${link}`} class="faq-a" set:html={f.a} />
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+<style is:inline>.faq-a a{color:var(--faq-link)}</style>

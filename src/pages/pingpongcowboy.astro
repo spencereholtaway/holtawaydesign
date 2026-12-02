@@ -5,19 +5,70 @@ import PrivacyScript from '../components/PrivacyScript.astro';
 import Shot from '../components/Shot.astro';
 import AppFooter from '../components/AppFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import AppFaq from '../components/AppFaq.astro';
+import { appSchema, faqSchema, type Faq } from '../data/seo';
 import css from '../styles/pingpongcowboy.css?raw';
 
-const shots = ['01', '02', '03'].map((n) => `pingpongcowboy/${n}`);
+const shots = [
+  ['01', 'Your floor has always wanted to be a bowling alley: AR bowling pins set up on a real floor through the iPhone camera, with a garden gnome'],
+  ['02', 'Throw ping pong balls. The pins will get over it: a ball knocks down three pins in one throw'],
+  ['03', 'Knock down all ten and a sign says nice things about you: a Yee-haw! score card with throws and aim'],
+].map(([n, alt]) => ({ name: `pingpongcowboy/${n}`, alt }));
+
+const description =
+  'A retro arcade game for iPhone about throwing ping pong balls at things, including AR bowling pins on your real floor. No ads, works offline. $0.99.';
+
+const faqs: Faq[] = [
+  {
+    q: 'What is Ping Pong Cowboy?',
+    a: 'A carnival-booth arcade game for iPhone about throwing ping pong balls at things. That’s it. That’s the game. Knock the pins down, earn a few kind words from the scoreboard, and try to beat your own best.',
+  },
+  {
+    q: 'How does the AR bowling work?',
+    a: 'Point your camera at the floor and the game sets up ten bowling pins on it in augmented reality, using ARKit. Then you throw ping pong balls at them. Your living room has always wanted to be a bowling alley.',
+  },
+  {
+    q: 'Is there a simple iPhone game with no ads?',
+    a: 'This one. $0.99 up front, with no ads, no account, no analytics and no tracking. Your high scores stay on your phone.',
+  },
+  {
+    q: 'Can I play it offline, on a plane or with no Wi-Fi?',
+    a: 'Yes. Ping Pong Cowboy never connects to the internet, so it works anywhere.',
+  },
+  {
+    q: 'Why does it look like a 2009 iPhone game?',
+    a: 'Because phones used to be toys. Tilt your iPhone and the light on the wooden booth shifts with it, the way early apps showed off the accelerometer. A little skeuomorphic, a lot of fun.',
+  },
+];
 ---
 
 <Base
-  title={"Ping Pong Cowboy — back when phones were toys"}
-  description={"An arcade game for iPhone about throwing ping pong balls at things. $0.99."}
+  title={"Ping Pong Cowboy — an AR arcade throwing game for iPhone"}
+  description={description}
   path="/pingpongcowboy"
   fonts="https://fonts.googleapis.com/css2?family=Rye&family=Arvo:wght@400;700&display=swap"
   css={css}
   og="pingpongcowboy/01"
   themeColor="#3B2314"
+  schema={[
+    appSchema('pingpongcowboy', {
+      path: '/pingpongcowboy',
+      description,
+      type: ['VideoGame', 'MobileApplication'],
+      category: 'GameApplication',
+      os: 'iOS',
+      features: [
+        'Throw ping pong balls at things, carnival style',
+        'AR bowling pins on your real floor with ARKit',
+        'Tilt your iPhone to shift the light on the booth',
+        'Personal best scores',
+        'Works offline, no internet connection',
+        'No ads, no account, no tracking',
+      ],
+      keywords: ['arcade game', 'AR game', 'augmented reality bowling', 'ping pong game', 'carnival game', 'throwing game', 'retro iPhone game', 'offline game', 'no ads game'],
+    }),
+    faqSchema(faqs),
+  ]}
 >
   <div style="font-family:'Arvo',Georgia,serif; font-size:18px; line-height:1.55; min-height:100vh; overflow-x:clip; background:repeating-linear-gradient(90deg, #4A2C19 0 3px, #3B2314 3px 46px, #43281A 46px 49px, #3B2314 49px 92px)">
     <SiteHeader maxWidth={1200} background="rgba(30,15,6,0.9)" border="#6E4A2A" color="#FBEBD0" accent="#FFD36B" link="#FFD36B" weight={700} />
@@ -39,7 +90,7 @@ const shots = ['01', '02', '03'].map((n) => `pingpongcowboy/${n}`);
 
     <section data-section="Screens" data-screen-label="Screens" style="max-width:1200px; margin:0 auto; padding:0 clamp(20px,4vw,48px) clamp(80px,10vw,140px); display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:clamp(20px,3vw,40px); justify-items:center">
       {shots.map((s) => (
-        <div style="width:100%; max-width:300px; padding:12px; border-radius:46px; background:linear-gradient(#2B2B2B, #0D0D0D); box-shadow:inset 0 1px 0 rgba(255,255,255,0.25), 0 20px 40px rgba(0,0,0,0.5)"><div style="position:relative; aspect-ratio:1320/2868; border-radius:36px; overflow:hidden; background:#1E0F06"><Shot name={s} alt="Ping Pong Cowboy screen" widths={[320, 480, 640, 840]} sizes="(max-width: 320px) calc(100vw - 64px), 276px" style="position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover" /></div></div>
+        <div style="width:100%; max-width:300px; padding:12px; border-radius:46px; background:linear-gradient(#2B2B2B, #0D0D0D); box-shadow:inset 0 1px 0 rgba(255,255,255,0.25), 0 20px 40px rgba(0,0,0,0.5)"><div style="position:relative; aspect-ratio:1320/2868; border-radius:36px; overflow:hidden; background:#1E0F06"><Shot name={s.name} alt={s.alt} widths={[320, 480, 640, 840]} sizes="(max-width: 320px) calc(100vw - 64px), 276px" style="position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover" /></div></div>
       ))}
     </section>
 
@@ -48,6 +99,8 @@ const shots = ['01', '02', '03'].map((n) => `pingpongcowboy/${n}`);
       <div style="background:#F6E3BC; color:#4A2412; border-radius:14px; padding:28px; display:grid; gap:8px; align-content:start; box-shadow:inset 0 0 0 2px #B9874A, inset 0 0 0 5px #F6E3BC, inset 0 0 0 6px #B9874A, 0 6px 0 #1E0F06"><h3 style="margin:0; font-family:'Rye',serif; font-weight:400; font-size:24px; color:#B23A1E">Tilt the booth</h3><p style="margin:0; text-wrap:pretty">Tip your phone and the light on the booth shifts with it, the way apps used to show off the accelerometer in 2009.</p></div>
       <div style="background:#F6E3BC; color:#4A2412; border-radius:14px; padding:28px; display:grid; gap:8px; align-content:start; box-shadow:inset 0 0 0 2px #B9874A, inset 0 0 0 5px #F6E3BC, inset 0 0 0 6px #B9874A, 0 6px 0 #1E0F06"><h3 style="margin:0; font-family:'Rye',serif; font-weight:400; font-size:24px; color:#B23A1E">Beat yourself</h3><p style="margin:0; text-wrap:pretty">Your personal bests stay on your phone. Nobody else needs to know.</p></div>
     </section>
+
+    <AppFaq faqs={faqs} maxWidth={1200} ink="#FFD36B" body="#E7C99C" rule="#6E4A2A" link="#FFD36B" headingStyle="font-family:'Rye',serif; font-weight:400" questionStyle="font-family:'Arvo',serif; font-weight:700" flushTop />
 
     <section id="support" data-section="Support" data-screen-label="Support" style="background:#1E0F06; border-top:4px dashed #B9874A">
       <div style="max-width:1200px; margin:0 auto; padding:clamp(48px,7vw,96px) clamp(20px,4vw,48px); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:24px">

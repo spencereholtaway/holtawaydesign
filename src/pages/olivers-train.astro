@@ -5,17 +5,66 @@ import PrivacyScript from '../components/PrivacyScript.astro';
 import Shot from '../components/Shot.astro';
 import AppFooter from '../components/AppFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import AppFaq from '../components/AppFaq.astro';
+import { appSchema, faqSchema, type Faq } from '../data/seo';
 import css from '../styles/olivers-train.css?raw';
+
+const description =
+  'A relaxing train ride for iPhone with calming train sounds to unwind, focus or fall asleep to. Spot cows and churches out the window and log Mindful Minutes. $0.99.';
+
+const faqs: Faq[] = [
+  {
+    q: 'Is there an app with relaxing train sounds?',
+    a: 'Oliver’s Train is an ambient train ride with the sound of the rails, the kind people fall asleep to or put on to block out a noisy room, plus spoken station announcements along the way. Turn your iPhone sideways and watch the countryside go by, or just listen.',
+  },
+  {
+    q: 'Is it a meditation app?',
+    a: 'It’s a mindfulness game. Each round the conductor names something in the scenery, cows, cottages or churches, and you tap when you spot one. Paying attention to the view is the whole practice. Connect Apple Health and every journey is saved as Mindful Minutes.',
+  },
+  {
+    q: 'Do I need a subscription, like with Calm or Headspace?',
+    a: 'No. Oliver’s Train is $0.99 once. No subscription, no ads and no account, so you get calm without the yearly bill. It isn’t affiliated with Calm or Headspace.',
+  },
+  {
+    q: 'Can you win or lose?',
+    a: 'No. You can’t win, lose or cheat. It’s a train ride, and the only goal is to enjoy the view. Game Center keeps achievements for the journeys you take.',
+  },
+  {
+    q: 'Can I use it to unwind before bed?',
+    a: 'Plenty of people find the steady rhythm of a train relaxing. Put it on, dim the lights and let the countryside roll past. Home Screen widgets show the next departure when you want another ride.',
+  },
+];
 ---
 
 <Base
-  title={"Oliver's Train — a game you can't win, lose, or cheat"}
-  description={"An ambient train ride for iPhone. Listen to the rails, spot cows, cottages and churches out the window, and log Mindful Minutes to Apple Health."}
+  title={"Oliver's Train — a relaxing train ride with calming train sounds"}
+  description={description}
   path="/olivers-train"
   fonts="https://fonts.googleapis.com/css2?family=Cabin:wght@400..700&family=Doto:wght@500..900&display=swap"
   css={css}
   og="olivers-train/01"
   themeColor="#1F4D3A"
+  schema={[
+    appSchema('olivers-train', {
+      path: '/olivers-train',
+      description,
+      type: ['VideoGame', 'MobileApplication'],
+      category: 'GameApplication',
+      os: 'iOS',
+      features: [
+        'Ambient train sounds for relaxing, focus or sleep',
+        'A mindfulness game: tap when you spot cows, cottages or churches',
+        'Spoken station and train announcements',
+        'Head or tilt movement to look around out of the window',
+        'Journeys saved to Apple Health as Mindful Minutes',
+        'Home Screen widgets with upcoming departures',
+        'Game Center achievements',
+        'No subscription, no ads, no account',
+      ],
+      keywords: ['train sounds', 'relaxing train ride', 'ambient sounds', 'sleep sounds', 'mindfulness game', 'calm game', 'meditation game', 'train game', 'Mindful Minutes', 'Calm alternative'],
+    }),
+    faqSchema(faqs),
+  ]}
 >
   <div style="font-family:'Cabin','Gill Sans',system-ui,sans-serif; font-size:18px; line-height:1.55; min-height:100vh; overflow-x:clip">
     <SiteHeader maxWidth={1240} background="rgba(31,77,58,0.94)" border="#163829" color="#EFE7D2" accent="#FFB547" link="#EFE7D2" weight={700} />
@@ -54,6 +103,8 @@ import css from '../styles/olivers-train.css?raw';
         <div style="display:grid; grid-template-columns:minmax(0,14ch) minmax(0,1fr); gap:8px 24px; padding:14px 0; font-size:clamp(18px,2vw,24px); text-transform:uppercase; letter-spacing:0.04em"><span>Next departure<span style="animation:otBlink 1.2s steps(1) infinite">_</span></span><span style="font-family:'Cabin','Gill Sans',system-ui,sans-serif; font-weight:500; text-transform:none; letter-spacing:0; font-size:17px; color:#F3DDB4">Home Screen widgets show upcoming departures, and Game Center keeps your achievements.</span></div>
       </div>
     </section>
+
+    <AppFaq faqs={faqs} maxWidth={1240} ink="#1F4D3A" body="#3E4D43" rule="#C9BFA6" link="#C8372D" headingStyle="font-weight:700; letter-spacing:-0.02em" questionStyle="font-weight:700" flushTop />
 
     <section id="support" data-section="Support" data-screen-label="Support" style="background:#1F4D3A; color:#EFE7D2; border-top:6px solid #C8372D">
       <div style="max-width:1240px; margin:0 auto; padding:clamp(48px,7vw,96px) clamp(20px,4vw,48px); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:24px">

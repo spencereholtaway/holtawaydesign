@@ -5,17 +5,74 @@ import PrivacyScript from '../components/PrivacyScript.astro';
 import Shot from '../components/Shot.astro';
 import AppFooter from '../components/AppFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import AppFaq from '../components/AppFaq.astro';
+import { appSchema, faqSchema, type Faq } from '../data/seo';
 import css from '../styles/fishingforcompliments.css?raw';
+
+const description =
+  'A cozy, calming boat game for iPhone, iPad, Mac and Apple TV. Sail an endless sea of islands, find messages in bottles and stop at reflecting pools. $5.99, no ads.';
+
+const faqs: Faq[] = [
+  {
+    q: 'What kind of game is Fishing for Compliments?',
+    a: 'A cozy, relaxing sailing game with no finish line. You steer a little boat across an endless sea of islands that’s generated as you sail, with new biomes, weather and water the farther out you go. Fish messages in bottles out of the water, keep them in your journal, and nothing out there grades you for how far you got.',
+  },
+  {
+    q: 'Is it a calming game to play after a long day?',
+    a: 'That’s the whole idea. Leave your boat anchored for 15 seconds and the game drifts into Photo Mode, a slowly turning live screensaver that keeps the music and sea sounds playing: good for unwinding, or for drowning out a noisy room. <a href="/blog/fishing-for-compliments-photo-mode">More about Photo Mode</a>.',
+  },
+  {
+    q: 'Is it a mindfulness or meditation game?',
+    a: 'A gentle one. Reflecting pools offer an optional check-in on how you’re feeling, which can be saved to Apple Health as State of Mind. The game keeps nothing about what you said. Skip the pools and it’s simply a peaceful boat game.',
+  },
+  {
+    q: 'Can I play it on Apple TV, Mac and iPad?',
+    a: 'Yes: iPhone, iPad, Mac and Apple TV. Your voyage follows you between them through iCloud, so you can start on the couch and carry on from your phone. Steer with touch, a game controller or the Apple TV remote.',
+  },
+  {
+    q: 'How much is it, and are there ads?',
+    a: '$5.99 on the App Store. No ads, no account, no analytics and no tracking.',
+  },
+  {
+    q: 'Is there a version for headphones or Home Screen widgets?',
+    a: 'Both. With supported headphones, spatial audio puts the sea and the wind around you as you turn your head, and Home Screen widgets show postcards from your voyages and your latest finds.',
+  },
+];
 ---
 
 <Base
-  title={"Fishing for Compliments: Isles — a game with no finish line"}
-  description={"A relaxing boating game for iPhone, iPad, Mac and Apple TV. Sail an endless sea, find messages in bottles, and stop at reflecting pools."}
+  title={"Fishing for Compliments: Isles — a cozy, relaxing sailing game"}
+  description={description}
   path="/fishingforcompliments"
   fonts="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap"
   css={css}
   og="fishingforcompliments/isles"
   themeColor="#9FD6D9"
+  schema={[
+    appSchema('fishingforcompliments', {
+      name: 'Fishing for Compliments: Isles',
+      path: '/fishingforcompliments',
+      description,
+      type: ['VideoGame', 'MobileApplication'],
+      category: 'GameApplication',
+      os: 'iOS, iPadOS, macOS, tvOS',
+      features: [
+        'An endless, procedurally generated sea of islands and biomes',
+        'Weather and water that change as you sail',
+        'Messages in bottles to collect in a journal and share',
+        'Optional reflecting pool check-ins saved to Apple Health as State of Mind',
+        'Photo Mode: a relaxing live screensaver with music and sea sounds',
+        'Play on iPhone, iPad, Mac and Apple TV, synced through iCloud',
+        'Game Center achievements',
+        'Spatial audio with head tracking',
+        'Home Screen widgets',
+        'Touch, game controller and Apple TV remote controls',
+        'No ads, no account, no tracking',
+      ],
+      keywords: ['cozy game', 'relaxing game', 'calming game', 'sailing game', 'boat game', 'open world exploration game', 'Apple TV game', 'mindfulness game', 'no ads game', 'endless game'],
+    }),
+    faqSchema(faqs),
+  ]}
 >
   <div style="font-family:'Figtree',system-ui,sans-serif; font-size:18px; line-height:1.55; min-height:100vh; overflow-x:clip">
     <SiteHeader maxWidth={1240} background="rgba(159,214,217,0.92)" border="rgba(14,59,71,0.15)" color="#0E3B47" accent="#D9542F" link="#0E3B47" weight={700} />
@@ -51,6 +108,8 @@ import css from '../styles/fishingforcompliments.css?raw';
         <div style="background:#FFFFFF; border-radius:24px; padding:28px; display:grid; gap:10px; align-content:start; box-shadow:0 4px 0 #E2D9C6"><h3 style="margin:0; font-family:'Young Serif',serif; font-weight:400; font-size:26px; line-height:1.2">Postcards on your Home Screen</h3><p style="margin:0; color:#3F5E66; text-wrap:pretty">Widgets show pictures from your voyages and your latest finds. Steer with touch, a game controller or the Apple TV remote.</p></div>
       </div>
     </section>
+
+    <AppFaq faqs={faqs} maxWidth={1240} ink="#0E3B47" body="#3F5E66" rule="#DDD3BF" link="#0E3B47" headingStyle="font-family:'Young Serif',serif; font-weight:400; letter-spacing:-0.02em" questionStyle="font-family:'Young Serif',serif; font-weight:400; font-size:22px" flushTop />
 
     <section id="support" data-section="Support" data-screen-label="Support" style="background:#0E3B47; color:#F4EFE3">
       <div style="max-width:1240px; margin:0 auto; padding:clamp(48px,7vw,96px) clamp(20px,4vw,48px); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:24px">
