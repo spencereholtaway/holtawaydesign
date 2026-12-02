@@ -1,0 +1,26 @@
+---
+// The site header for pages away from the homepage (the blog and /share):
+// the name goes home, and the nav matches the homepage's, each link going to
+// that section of the homepage.
+import SiteNav from './SiteNav.astro';
+
+interface Props {
+  /** The page's main section: its id, and the label shown in the crumb and the roll-up. */
+  section: { id: string; label: string };
+}
+
+const { section } = Astro.props;
+---
+
+<SiteNav
+  home="/"
+  email="spencer@holtawaydesign.com"
+  sections={[section]}
+  nav={[
+    { href: '/#recent', label: 'Work' },
+    { href: '/#career', label: 'Career' },
+    { href: '/#me', label: 'Me' },
+    { href: '/blog', label: 'Blog', section: section.id },
+    { href: '/#hello', label: 'Say hello', menuLabel: 'Say hello.', cta: true },
+  ]}
+/>

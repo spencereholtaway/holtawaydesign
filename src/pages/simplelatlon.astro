@@ -1,0 +1,91 @@
+---
+import Base from '../layouts/Base.astro';
+import Lightbox from '../components/Lightbox.astro';
+import PrivacyScript from '../components/PrivacyScript.astro';
+import Shot from '../components/Shot.astro';
+import AppFooter from '../components/AppFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import css from '../styles/simplelatlon.css?raw';
+---
+
+<Base
+  title="Simple LatLon — the easiest way to copy coordinates into Xcode simulators"
+  description="A super simple Mac app that shows the latitude and longitude of any place as decimals, with a copy button for each. Made for pasting custom locations into the Xcode Simulator."
+  path="/simplelatlon"
+  css={css}
+  og="simplelatlon/01"
+  themeColor="#F6F5F1"
+>
+  <div style="font-family:system-ui,-apple-system,'Helvetica Neue',sans-serif; font-size:18px; line-height:1.55; min-height:100vh; overflow-x:clip">
+    <SiteHeader maxWidth={1080} background="rgba(246,245,241,0.92)" border="#DDDAD0" color="#1D2A22" accent="#1F6B3A" link="#1D2A22" weight={700} />
+
+    <section data-screen-label="Hero" style="max-width:1080px; margin:0 auto; padding:clamp(24px,3vw,40px) clamp(20px,4vw,48px) 0; display:grid; gap:10px; text-align:center; justify-items:center">
+      <h1 style="margin:0; font-weight:700; font-size:clamp(32px,4.4vw,52px); line-height:1.05; letter-spacing:-0.025em">Simple LatLon</h1>
+      <p style="margin:0; max-width:60ch; font-size:clamp(17px,1.6vw,20px); color:#4A574E; text-wrap:pretty">A super simple Mac app that shows the latitude and longitude of any place as decimals, each with its own copy button.</p>
+      <Shot name="simplelatlon/window" alt="Simple LatLon showing a map of Apple Park, with its latitude and longitude at the bottom of the window" widths={[640, 960, 1400, 2000]} sizes="(max-width: 740px) calc(100vw - 40px), 700px" eager class="sl-main" />
+      <div class="sl-thumbs">
+        <button type="button" class="sl-thumb" data-thumb aria-label="View screenshot 1 of 3: The simplest way to copy coordinates"><Shot name="simplelatlon/01" alt="" widths={[160, 320, 480]} sizes="150px" eager /></button>
+        <button type="button" class="sl-thumb" data-thumb aria-label="View screenshot 2 of 3: Paste into the Custom Coordinates dialog"><Shot name="simplelatlon/02" alt="" widths={[160, 320, 480]} sizes="150px" eager /></button>
+        <button type="button" class="sl-thumb" data-thumb aria-label="View screenshot 3 of 3: Just the coordinates you need"><Shot name="simplelatlon/03" alt="" widths={[160, 320, 480]} sizes="150px" eager /></button>
+      </div>
+    </section>
+
+    <section data-section="Why" data-screen-label="Why" style="max-width:1080px; margin:0 auto; padding:clamp(24px,3vw,40px) clamp(20px,4vw,48px) clamp(40px,6vw,72px); display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:32px clamp(32px,6vw,80px)">
+      <div style="display:grid; gap:14px; align-content:start">
+        <h2 style="margin:0; font-weight:700; font-size:clamp(28px,3.4vw,40px); line-height:1.1; letter-spacing:-0.02em; text-wrap:balance">Getting a custom location into Simulator shouldn't be so hard</h2>
+        <p style="margin:0; color:#33413A">Xcode's Custom Coordinates dialog asks for a latitude and a longitude as decimals in separate fields. It doesn't save between sessions, and you can't save presets.</p>
+        <p style="margin:0; color:#33413A">Apple Maps and Google Maps don't make those numbers easy to find. The websites that do are covered in ads, and many copy the wrong format or have no copy button at all.</p>
+      </div>
+      <ul style="margin:0; padding:0; list-style:none; display:grid; gap:20px; align-content:start">
+        <li style="display:grid; gap:4px; border-top:1px solid #1D2A22; padding-top:16px"><strong>Find the place</strong><span style="color:#33413A">Search for it or move the map. The latitude and longitude are always on screen, as decimals.</span></li>
+        <li style="display:grid; gap:4px; border-top:1px solid #1D2A22; padding-top:16px"><strong>Copy each number</strong><span style="color:#33413A">Latitude and longitude have their own copy button, so each one pastes straight into its Simulator field.</span></li>
+        <li style="display:grid; gap:4px; border-top:1px solid #1D2A22; padding-top:16px"><strong>Save the places you test with</strong><span style="color:#33413A">Saved locations stay in the sidebar and sync through your iCloud account.</span></li>
+        <li style="display:grid; gap:4px; border-top:1px solid #1D2A22; padding-top:16px"><strong>Nothing else</strong><span style="color:#33413A">No ads, no accounts, no subscriptions and no tracking.</span></li>
+      </ul>
+    </section>
+
+    <section id="support" data-section="Support" data-screen-label="Support" style="max-width:1080px; margin:0 auto; padding:0 clamp(20px,4vw,48px) 0">
+      <div style="border-top:1px solid #1D2A22; padding-top:clamp(32px,5vw,56px); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:16px 24px">
+        <h2 style="margin:0; font-weight:700; font-size:clamp(30px,4vw,48px); line-height:1.08; letter-spacing:-0.02em">need help? e-mail me!</h2>
+        <a href="mailto:spencer@holtawaydesign.com" style="font-size:clamp(18px,2vw,24px); font-weight:600">spencer@holtawaydesign.com</a>
+      </div>
+    </section>
+
+    <section id="privacy" data-section="Privacy" data-screen-label="Privacy Policy" style="max-width:1080px; margin:0 auto; padding:clamp(32px,5vw,56px) clamp(20px,4vw,48px) clamp(64px,8vw,112px); display:block">
+      <details style="border-top:1px solid #1D2A22; border-bottom:1px solid #1D2A22">
+        <summary style="cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:16px; min-height:64px; font-weight:600; font-size:17px">View privacy policy<span aria-hidden="true" style="font-size:24px; font-weight:400">+</span></summary>
+        <div style="padding:8px 0 48px; max-width:70ch; display:grid; gap:14px; font-size:17px; color:#33413A">
+          <h2 style="margin:0; font-weight:700; font-size:clamp(28px,3.4vw,40px); line-height:1.08; letter-spacing:-0.02em; color:#1D2A22">Simple LatLon Privacy Policy</h2>
+          <p style="margin:0"><strong>Last updated: November 12, 2026</strong></p>
+          <p style="margin:0">Simple LatLon doesn't collect any personal information. There are no accounts, no analytics, no ads and no tracking.</p>
+          <h3 style="margin:24px 0 0; font-weight:700; font-size:21px; color:#1D2A22">Your location</h3>
+          <p style="margin:0">If you allow it, Simple LatLon uses your location only to show where you are on the map, so you can copy your current coordinates. Your location isn't stored or sent to us. You can turn off location access at any time in System Settings &gt; Privacy &amp; Security &gt; Location Services.</p>
+          <h3 style="margin:24px 0 0; font-weight:700; font-size:21px; color:#1D2A22">Maps and search</h3>
+          <p style="margin:0">The map, place search and place names come from Apple Maps. When you search, or save a location, the search text or the map area is sent to Apple so it can return results. Apple handles this under its own privacy policy: <a href="https://www.apple.com/legal/privacy/">https://www.apple.com/legal/privacy/</a></p>
+          <h3 style="margin:24px 0 0; font-weight:700; font-size:21px; color:#1D2A22">Saved locations and recent searches</h3>
+          <p style="margin:0">Recent searches are stored only on your Mac. Saved locations are stored on your Mac and in your own iCloud account, so they come back if you reinstall the app or use a new Mac. We can't see this data. You can delete it at any time from inside the app.</p>
+          <h3 style="margin:24px 0 0; font-weight:700; font-size:21px; color:#1D2A22">Children</h3>
+          <p style="margin:0">Simple LatLon doesn't knowingly collect information from anyone, including children.</p>
+          <h3 style="margin:24px 0 0; font-weight:700; font-size:21px; color:#1D2A22">Changes</h3>
+          <p style="margin:0">If this policy changes, the new version will be posted here with a new date.</p>
+          <h3 style="margin:24px 0 0; font-weight:700; font-size:21px; color:#1D2A22">Contact</h3>
+          <p style="margin:0">Questions? Email <strong><a href="mailto:spencer@holtawaydesign.com">spencer@holtawaydesign.com</a></strong>.</p>
+        </div>
+      </details>
+    </section>
+
+    <AppFooter maxWidth={1080} color="#4A574E" ink="#1D2A22" border="1px solid #DDDAD0">
+      <span>Simple LatLon</span>
+      <span>Made by <a href="/">Spencer Holtaway</a></span>
+    </AppFooter>
+  </div>
+  <Lightbox
+    sizes="(max-width: 1400px) 80vw, 1120px"
+    shots={[
+      { name: "simplelatlon/01", alt: "The simplest way to copy decimal coordinates to Xcode. The Simple LatLon window shows a map of San Francisco, a sidebar of saved locations, and the latitude and longitude at the bottom, next to the app icon." },
+      { name: "simplelatlon/02", alt: "Copy individual latitude and longitude decimal coordinates to paste into the simulator custom location dialog. From Simple LatLon to Device Hub: the latitude shows as copied, above the Custom Coordinates dialog with its Latitude and Longitude fields." },
+      { name: "simplelatlon/03", alt: "The right format. The right number of clicks. Lightweight and easy to use. No ads. No subscriptions. No bells and whistles. Just the coordinates you need for your project. Simple LatLon in satellite view." },
+    ]}
+  />
+  <PrivacyScript />
+</Base>

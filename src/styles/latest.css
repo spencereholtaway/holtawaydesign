@@ -1,0 +1,17 @@
+/* "Latest from the blog" (LatestPosts.astro): the five newest posts in a row
+   that scrolls sideways and runs off the right edge of the window. The cards
+   themselves are in post-card.css. */
+.latest { margin-bottom: clamp(72px, 10vw, 140px); scroll-margin-top: var(--header-h) }
+.latest__bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; padding-top: 20px; border-top: 2px solid var(--c-ink); margin-bottom: clamp(24px, 3vw, 40px) }
+.latest__controls { display: flex; align-items: center; gap: 12px; font-size: var(--fs-ui) }
+.latest__controls .link-u { margin-right: 8px }
+.latest__track {
+  list-style: none; margin: 0 calc(-1 * var(--bleed)) 0 0; padding: 0 var(--bleed) 8px 0;
+  display: grid; grid-auto-flow: column; grid-auto-columns: clamp(260px, 30%, 400px); gap: clamp(16px, 2vw, 24px);
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-left: 0; scrollbar-width: none;
+}
+.latest__track::-webkit-scrollbar { display: none }
+@media (max-width: 719px) {
+  .latest__track { grid-auto-columns: 80%; margin-left: calc(-1 * var(--gutter)); padding-left: var(--gutter); scroll-padding-left: var(--gutter) }
+}
+.latest__card { scroll-snap-align: start; min-width: 0 }

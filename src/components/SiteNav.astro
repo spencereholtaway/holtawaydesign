@@ -16,8 +16,8 @@ interface NavItem {
   menuLabel?: string;
   /** Accent call to action (no underline). */
   cta?: boolean;
-  /** Section id this link underlines. */
-  section?: string;
+  /** Section id (or ids) this link underlines. */
+  section?: string | string[];
 }
 interface Props {
   sections: Section[];
@@ -26,14 +26,17 @@ interface Props {
   /** Which section the crumb and underline follow: the one that has reached
    *  the header ("top"), or the one in the middle of the screen ("middle"). */
   activeBy?: 'top' | 'middle';
+  /** On pages other than the homepage: where the name links to before you've
+   *  scrolled. Once the name has rolled up to a section, it scrolls to the top. */
+  home?: string;
 }
 
-const { sections, nav, email, activeBy = 'top' } = Astro.props;
+const { sections, nav, email, activeBy = 'top', home } = Astro.props;
 ---
 
 <header class="site-header" data-site-nav data-active-by={activeBy} data-sections={JSON.stringify(sections)}>
   <div class="site-header__row">
-    <a href="#top" class="site-header__name" data-totop>
+    <a href={home ?? '#top'} class="site-header__name" data-totop data-home={home}>
       <span class="roll">
         <span class="roll__track" data-roll>
           <span>Spencer Holtaway</span>
@@ -44,7 +47,7 @@ const { sections, nav, email, activeBy = 'top' } = Astro.props;
     </a>
     <nav class="site-nav is-wide-only" aria-label="Sections">
       {nav.map((n) => (
-        <a href={n.href} class={n.cta ? 'site-nav__cta' : undefined} data-nav={n.section}>
+        <a href={n.href} class={n.cta ? 'site-nav__cta' : undefined} data-nav={[n.section ?? []].flat().join(' ') || undefined}>
           <span>{n.label}</span>
         </a>
       ))}
@@ -89,8 +92,9 @@ const { sections, nav, email, activeBy = 'top' } = Astro.props;
     rollLabel.textContent = past || lastPast || sections[0].label;
     crumb.textContent = active ? '/ ' + active : '';
     navLinks.forEach((a) => {
-      const s = sections.find((x) => x.id === a.dataset.nav);
-      if (s && s.label === active) a.setAttribute('aria-current', 'true');
+      const ids = (a.dataset.nav ?? '').split(' ');
+      const on = sections.some((x) => ids.includes(x.id) && x.label === active);
+      if (on) a.setAttribute('aria-current', 'true');
       else a.removeAttribute('aria-current');
     });
   }
@@ -133,11 +137,28 @@ const { sections, nav, email, activeBy = 'top' } = Astro.props;
       btn.focus();
     }
   });
-  header.querySelector('[data-totop]')!.addEventListener('click', (e) => {
+  const toTop = header.querySelector<HTMLElement>('[data-totop]')!;
+  toTop.addEventListener('click', (e) => {
+    // Showing the name, not a section: follow the link home.
+    if (toTop.dataset.home && !roll.hasAttribute('data-rolled')) return;
     e.preventDefault();
     setMenu(false);
     scrollTo({ top: 0, behavior: reduceMq.matches ? 'auto' : 'smooth' });
   });
+  // Arriving from another page with a #section link: the browser jumps there
+  // before the fonts and fitted headings above have settled, which leaves the
+  // section lower than it should be. Line it up again once they have.
+  if (location.hash.length > 1) {
+    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target) {
+      const realign = () => {
+        if (Math.abs(target.getBoundingClientRect().top - parseFloat(getComputedStyle(target).scrollMarginTop || '0')) > 2) {
+          target.scrollIntoView({ behavior: 'auto' });
+        }
+      };
+      Promise.all([document.fonts.ready, new Promise((r) => (document.readyState === 'complete' ? r(0) : addEventListener('load', r, { once: true })))]).then(() => requestAnimationFrame(realign));
+    }
+  }
   narrowMq.addEventListener('change', render);
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll, { passive: true });

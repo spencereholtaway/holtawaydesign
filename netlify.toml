@@ -38,8 +38,44 @@
   to = "/pingpongcowboy.html"
   status = 200
 
+[[redirects]]
+  from = "/simplelatlon/"
+  to = "/simplelatlon.html"
+  status = 200
+
+[[redirects]]
+  from = "/simpleoutage/"
+  to = "/simpleoutage.html"
+  status = 200
+
+# The app is called Simple Outages; send the plural URL to the page.
+[[redirects]]
+  from = "/simpleoutages"
+  to = "/simpleoutage"
+  status = 301
+
+[[redirects]]
+  from = "/blog/"
+  to = "/blog.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin/"
+  to = "/admin.html"
+  status = 200
+
 # The portfolio was previewed at /portfolio before it became the homepage.
 [[redirects]]
   from = "/portfolio"
   to = "/"
   status = 301
+
+# The SMART trains app lives on GitHub Pages; proxy it so it's served from this
+# domain. It loads assets by relative path, so it needs the trailing slash. Netlify
+# matches rules with or without a trailing slash, so a /smart -> /smart/ rule here
+# loops; netlify/edge-functions/smart-base.js handles it instead.
+[[redirects]]
+  from = "/smart/*"
+  to = "https://spencereholtaway.github.io/don-t-get-smart-trained/web/app/:splat"
+  status = 200
+  force = true

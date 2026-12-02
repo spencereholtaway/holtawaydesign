@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import AppStoreButton from '../components/AppStoreButton.astro';
 import PrivacyScript from '../components/PrivacyScript.astro';
 import Shot from '../components/Shot.astro';
+import AppFooter from '../components/AppFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import css from '../styles/fishingforcompliments.css?raw';
 ---
@@ -28,7 +29,7 @@ import css from '../styles/fishingforcompliments.css?raw';
         <p style="margin:0; max-width:36ch; font-size:clamp(18px,1.7vw,22px); font-weight:500; text-wrap:pretty">A relaxing boating game. Sail as far as you like across a sea that keeps going, and nothing out there will grade you for it.</p>
         <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center">
           <AppStoreButton app="fishingforcompliments" />
-          <span style="font-size:14px; font-weight:600">iPhone · iPad · Mac · Apple TV</span>
+          <span style="font-size:14px; font-weight:600">iPhone · iPad · Mac · Apple TV · $5.99</span>
         </div>
       </section>
       <div aria-hidden="true" style="position:absolute; left:0; right:0; bottom:-1px; height:60px; background:radial-gradient(circle at 60px -20px, transparent 62px, #F4EFE3 63px) 0 0 / 120px 60px repeat-x; animation:ffSwell 9s linear infinite"></div>
@@ -112,10 +113,10 @@ import css from '../styles/fishingforcompliments.css?raw';
       </details>
     </section>
 
-    <footer style="max-width:1240px; margin:0 auto; padding:24px clamp(20px,4vw,48px) 40px; border-top:1px solid #DDD3BF; display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; font-size:14px; color:#5B7880">
+    <AppFooter maxWidth={1240} color="#5B7880" ink="#0E3B47" border="1px solid #DDD3BF">
       <span>Fishing for Compliments: Isles</span>
       <span>Made by <a href="/">Spencer Holtaway</a></span>
-    </footer>
+    </AppFooter>
   </div>
   <PrivacyScript />
 </Base>
