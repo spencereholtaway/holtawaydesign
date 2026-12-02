@@ -5,19 +5,81 @@ import PrivacyScript from '../components/PrivacyScript.astro';
 import Shot from '../components/Shot.astro';
 import AppFooter from '../components/AppFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import AppFaq from '../components/AppFaq.astro';
+import { appSchema, faqSchema, type Faq } from '../data/seo';
 import css from '../styles/breathebody.css?raw';
 
-const shots = ['01', '02', '03', '04', '05', '06', '07', '08'].map((n) => `breathebody/${n}`);
+const shots = [
+  ['01', 'Breath Body guided breathing: the words “Breathe in” bend through glowing liquid shapes'],
+  ['02', 'Breath Body Lying Down mode: lie down and breathe, with session length, a pace of 6 breaths a minute, and haptic, sound and light switches'],
+  ['03', 'Breath Body Handheld mode: get comfortable and hold the phone loosely, with session length, pace, haptics and sound'],
+  ['04', 'A breathing exercise in progress: one large glassy bubble with “Breathe in” inside'],
+  ['05', 'The end of a breathing session: “One slow minute. Enjoy your morning.”'],
+  ['06', 'Breath Body asks you to place your phone on your chest, facing up, before the breathing exercise begins'],
+  ['07', 'Two soft coloured shapes drifting apart on the out-breath, eyes-open breathing'],
+  ['08', 'A paused breathing session with time remaining, and Resume and End buttons'],
+].map(([n, alt]) => ({ name: `breathebody/${n}`, alt }));
+
+const description =
+  'A calm breathing app for iPhone that costs $0.99 once, with no subscription. Rest it on your chest, close your eyes and breathe with haptics, sound and light.';
+
+const faqs: Faq[] = [
+  {
+    q: 'Is Breath Body a cheaper alternative to Calm or Headspace?',
+    a: 'If you mostly open them for breathing exercises, yes. Calm and Headspace are big meditation libraries with a yearly subscription. Breath Body does one thing, guided breathwork, for $0.99 once. I made it after <a href="/blog/why-i-made-breath-body">four years designing at Calm</a>, for the way I like to breathe: lying down, eyes closed, for ten minutes. Breath Body isn’t affiliated with Calm or Headspace.',
+  },
+  {
+    q: 'Is there a breathing app with no subscription?',
+    a: 'This one. $0.99 on the App Store is the whole price, forever: no subscription, no in-app purchases, no free trial to remember to cancel and no upgrade screens. <a href="/blog/99">Why I price apps this way</a>.',
+  },
+  {
+    q: 'Can I do breathing exercises lying down with my eyes closed?',
+    a: 'That’s what it’s made for. Lie on your back and rest your iPhone face-up on your chest. Haptics swell through each breath, a stereo sound wave rises and falls with it, and the screen glows softly like a bedside lamp, so you never need to look.',
+  },
+  {
+    q: 'Can I set my own breathing pace and session length?',
+    a: 'Yes. Choose the length of the session and the pace, such as a slow six breaths a minute, and turn haptics, sound and light on or off. There’s a Handheld mode for breathing sitting up or out on a walk, too.',
+  },
+  {
+    q: 'Can it help me relax or wind down before sleep?',
+    a: 'Lots of people use slow breathing to calm down, de-stress or get ready for bed. Breath Body gives those minutes a pace to follow in a dark room, without a bright screen in your face. It’s a relaxation tool, not a medical device.',
+  },
+  {
+    q: 'Does Breath Body collect my data?',
+    a: 'No. No account, no ads, no analytics and no tracking, and it makes no network connections at all. It doesn’t read or write Apple Health. Your settings are the only thing it keeps. <a href="#privacy">Read the privacy policy</a>.',
+  },
+];
 ---
 
 <Base
-  title={"Breath Body"}
-  description={"A breathing app for iPhone that costs $0.99, forever. Rest it on your chest, close your eyes, and follow the haptics, sound and light."}
+  title={"Breath Body — a $0.99 breathing app for iPhone, no subscription"}
+  description={description}
   path="/breathebody"
   fonts="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600&display=swap"
   css={css}
   og="breathebody/01"
   themeColor="#0B0B10"
+  schema={[
+    appSchema('breathebody', {
+      path: '/breathebody',
+      description,
+      type: ['MobileApplication'],
+      category: 'HealthApplication',
+      os: 'iOS',
+      features: [
+        'Guided breathing exercises and breathwork',
+        'Lie down with your iPhone on your chest and breathe with your eyes closed',
+        'Haptic breathing guidance that swells through each breath',
+        'Stereo ocean sound timed to each breath',
+        'A soft glow light mode for a dark room',
+        'Adjustable session length and breathing pace',
+        'Handheld mode for breathing sitting up or walking',
+        'No subscription, no account, no tracking',
+      ],
+      keywords: ['breathing app', 'breathwork app', 'breathing exercises', 'calm breathing', 'relaxation app', 'Calm alternative', 'Headspace alternative', 'breathing app without subscription', 'haptic breathing'],
+    }),
+    faqSchema(faqs),
+  ]}
 >
   <div style="font-family:'Hanken Grotesk',system-ui,sans-serif; font-size:18px; line-height:1.55; min-height:100vh; overflow-x:clip">
     <SiteHeader maxWidth={1200} background="rgba(11,11,16,0.88)" border="#2A2A33" color="#EDE6DA" accent="#F2C89B" link="#F2C89B" weight={600} />
@@ -31,7 +93,7 @@ const shots = ['01', '02', '03', '04', '05', '06', '07', '08'].map((n) => `breat
         <p style="margin:0; max-width:34ch; font-size:clamp(18px,1.6vw,21px); color:#C9C1B4; text-wrap:pretty">Lie down, rest your iPhone on your chest and close your eyes. Breath Body guides you with touch, sound and a soft light, so there's nothing to watch.</p>
         <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center">
           <AppStoreButton app="breathebody" />
-          <span style="font-size:14px; color:#8E877C">iPhone · $0.99</span>
+          <span style="font-size:14px; color:#8E877C">iPhone · $0.99 once · no subscription</span>
         </div>
       </div>
       <div data-bb-glow aria-hidden="true" style="position:relative; aspect-ratio:1; max-width:520px; width:100%; justify-self:center; filter:blur(18px) saturate(1.1)">
@@ -53,7 +115,7 @@ const shots = ['01', '02', '03', '04', '05', '06', '07', '08'].map((n) => `breat
       </div>
       <div data-bb-track tabindex="0" style="display:flex; gap:clamp(16px,2vw,28px); overflow-x:auto; scroll-snap-type:x mandatory">
         {shots.map((s) => (
-          <div data-bb-shot style="aspect-ratio:1206/2622; border-radius:14% / 6.44%; overflow:hidden; position:relative; background:#16161D; scroll-snap-align:center; box-shadow:0 0 0 1px rgba(255,255,255,0.06), 0 40px 80px -30px rgba(240,168,106,0.35)"><Shot name={s} alt="Breath Body screen" widths={[320, 480, 640, 840]} sizes="(max-width: 520px) 62vw, 320px" style="position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover" /></div>
+          <div data-bb-shot style="aspect-ratio:1206/2622; border-radius:14% / 6.44%; overflow:hidden; position:relative; background:#16161D; scroll-snap-align:center; box-shadow:0 0 0 1px rgba(255,255,255,0.06), 0 40px 80px -30px rgba(240,168,106,0.35)"><Shot name={s.name} alt={s.alt} widths={[320, 480, 640, 840]} sizes="(max-width: 520px) 62vw, 320px" style="position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover" /></div>
         ))}
       </div>
       <div style="display:flex; justify-content:center; align-items:center; gap:20px; padding:8px clamp(20px,4vw,48px) 0">
@@ -109,6 +171,8 @@ const shots = ['01', '02', '03', '04', '05', '06', '07', '08'].map((n) => `breat
         <div style="display:grid; gap:10px; align-content:start; border-top:1px solid #2A2A33; padding-top:20px"><h3 style="margin:0; font-size:19px; font-weight:600">Nothing leaves your phone</h3><p style="margin:0; color:#B3AB9E; text-wrap:pretty">No account, no tracking, no network connections. Your settings are the only thing it keeps.</p></div>
       </div>
     </section>
+
+    <AppFaq faqs={faqs} maxWidth={1200} ink="#EDE6DA" body="#B3AB9E" rule="#2A2A33" link="#F2C89B" headingStyle="font-family:'Instrument Serif',serif; font-weight:400; letter-spacing:-0.02em" questionStyle="font-weight:600" flushTop />
 
     <section id="support" data-section="Support" data-screen-label="Support" style="max-width:1200px; margin:0 auto; padding:clamp(48px,7vw,96px) clamp(20px,4vw,48px); border-top:1px solid #2A2A33; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:24px">
       <h2 style="margin:0; font-family:'Instrument Serif',serif; font-weight:400; font-size:clamp(36px,4.5vw,56px); line-height:1.08">need help? e-mail me!</h2>

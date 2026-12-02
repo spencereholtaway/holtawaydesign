@@ -5,16 +5,60 @@ import PrivacyScript from '../components/PrivacyScript.astro';
 import Shot from '../components/Shot.astro';
 import AppFooter from '../components/AppFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import AppFaq from '../components/AppFaq.astro';
+import { appSchema, faqSchema, type Faq } from '../data/seo';
 import css from '../styles/simplelatlon.css?raw';
+
+const description =
+  'A super simple Mac app that shows the latitude and longitude of any place as decimals, with a copy button for each. Made for pasting custom locations into the Xcode Simulator.';
+
+const faqs: Faq[] = [
+  {
+    q: 'How do I set a custom location in the Xcode Simulator?',
+    a: 'Xcode’s Custom Coordinates dialog asks for a latitude and a longitude as decimals, in separate fields. Find the place in Simple LatLon, copy each number with its own button, and paste it straight into the matching field.',
+  },
+  {
+    q: 'How do I find the latitude and longitude of a place on a Mac?',
+    a: 'Search for it in Simple LatLon or move the map. The latitude and longitude are always on screen as decimals, in the format developers need, with no ads and no hunting through a maps app.',
+  },
+  {
+    q: 'Can I save the locations I test with?',
+    a: 'Yes. Saved locations stay in the sidebar and sync through your iCloud account, so your test cities are there every time, even on a new Mac.',
+  },
+  {
+    q: 'Does it work for things other than Xcode?',
+    a: 'Anything that takes decimal latitude and longitude: the Android Emulator’s location controls, GPX files, API requests, spreadsheets or map links.',
+  },
+];
 ---
 
 <Base
-  title="Simple LatLon — the easiest way to copy coordinates into Xcode simulators"
-  description="A super simple Mac app that shows the latitude and longitude of any place as decimals, with a copy button for each. Made for pasting custom locations into the Xcode Simulator."
+  title="Simple LatLon — copy latitude & longitude into the Xcode Simulator"
+  description={description}
   path="/simplelatlon"
   css={css}
   og="simplelatlon/01"
   themeColor="#F6F5F1"
+  schema={[
+    appSchema(null, {
+      name: 'Simple LatLon',
+      path: '/simplelatlon',
+      description,
+      type: ['SoftwareApplication'],
+      category: 'DeveloperApplication',
+      os: 'macOS',
+      features: [
+        'Latitude and longitude of any place as decimal degrees',
+        'A copy button for latitude and for longitude',
+        'Made for the Xcode Simulator Custom Location dialog',
+        'Place search with Apple Maps',
+        'Saved locations synced through iCloud',
+        'No ads, no account, no subscription, no tracking',
+      ],
+      keywords: ['Xcode Simulator custom location', 'simulate location iOS simulator', 'latitude longitude finder', 'GPS coordinates Mac app', 'decimal coordinates', 'lat long Mac'],
+    }),
+    faqSchema(faqs),
+  ]}
 >
   <div style="font-family:system-ui,-apple-system,'Helvetica Neue',sans-serif; font-size:18px; line-height:1.55; min-height:100vh; overflow-x:clip">
     <SiteHeader maxWidth={1080} background="rgba(246,245,241,0.92)" border="#DDDAD0" color="#1D2A22" accent="#1F6B3A" link="#1D2A22" weight={700} />
@@ -43,6 +87,8 @@ import css from '../styles/simplelatlon.css?raw';
         <li style="display:grid; gap:4px; border-top:1px solid #1D2A22; padding-top:16px"><strong>Nothing else</strong><span style="color:#33413A">No ads, no accounts, no subscriptions and no tracking.</span></li>
       </ul>
     </section>
+
+    <AppFaq faqs={faqs} maxWidth={1080} ink="#1D2A22" body="#4A574E" rule="#DDDAD0" link="#1F6B3A" headingStyle="font-weight:700; font-size:clamp(28px,3.4vw,40px); letter-spacing:-0.02em" questionStyle="font-weight:700; font-size:18px" flushTop />
 
     <section id="support" data-section="Support" data-screen-label="Support" style="max-width:1080px; margin:0 auto; padding:0 clamp(20px,4vw,48px) 0">
       <div style="border-top:1px solid #1D2A22; padding-top:clamp(32px,5vw,56px); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:16px 24px">

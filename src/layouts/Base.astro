@@ -26,9 +26,11 @@ interface Props {
   themeColor: string;
   /** Keep the page out of search results (and the sitemap) until it launches. */
   noindex?: boolean;
+  /** schema.org JSON-LD objects for <head>, e.g. from src/data/seo.ts. The share image is added to any that lack one. */
+  schema?: Record<string, unknown>[];
 }
 
-const { title, description, path, fonts, preloadFonts = [], css, og, ogFile, ogSrc, ogType = 'website', themeColor, noindex = false } = Astro.props;
+const { title, description, path, fonts, preloadFonts = [], css, og, ogFile, ogSrc, ogType = 'website', themeColor, noindex = false, schema = [] } = Astro.props;
 const canonical = new URL(path, Astro.site).href;
 
 // Share image: a 1200x630 crop of the first screenshot until real OG art exists.
@@ -47,6 +49,11 @@ if (ogSrc) {
     ogImage = new URL(img.src, Astro.site).href;
   }
 }
+
+// "<" is escaped so nothing in the data can close the <script> early.
+const jsonLd = schema.map((s) =>
+  JSON.stringify(ogImage && !s.image && s['@type'] !== 'FAQPage' ? { ...s, image: ogImage } : s).replace(/</g, '\\u003c'),
+);
 
 // Every policy page and the homepage share these rules; motion and the
 // privacy disclosure behave the same way everywhere.
@@ -67,12 +74,13 @@ const shared = `
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="robots" content={noindex ? 'noindex' : 'index, follow, max-image-preview:large'} />
     <meta name="theme-color" content={themeColor} />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
+    <meta property="og:site_name" content="Spencer Holtaway" />
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
@@ -89,6 +97,7 @@ const shared = `
     {fonts && <link rel="preconnect" href="https://fonts.googleapis.com" />}
     {fonts && <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />}
     {fonts && <link rel="stylesheet" href={fonts} />}
+    {jsonLd.map((j) => <script type="application/ld+json" is:inline set:html={j} />)}
     <slot name="head" />
     <style is:inline set:html={css + shared}></style>
     <Analytics />

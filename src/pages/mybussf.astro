@@ -5,6 +5,8 @@ import PrivacyScript from '../components/PrivacyScript.astro';
 import Shot from '../components/Shot.astro';
 import AppFooter from '../components/AppFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import AppFaq from '../components/AppFaq.astro';
+import { appSchema, faqSchema, type Faq } from '../data/seo';
 import css from '../styles/mybussf.css?raw';
 
 const features = [
@@ -12,16 +14,66 @@ const features = [
   { n: '02', t: 'Nearest stops for when you’re not commuting.', src: 'mybussf/stops', alt: 'My Bus SF nearest stops' },
   { n: '03', t: 'Get all the details of the buses you’re waiting for.', src: 'mybussf/bus-details', alt: 'My Bus SF stop details with the route map and the next three arrivals' },
 ];
+
+const description =
+  'Real-time SF Muni bus arrival times for iPhone, with Home Screen widgets and Live Activities for your daily commute. No ads, no subscription. $0.99.';
+
+const faqs: Faq[] = [
+  {
+    q: 'Is there a simple Muni bus tracker for iPhone?',
+    a: 'My Bus SF shows real-time arrival predictions for San Francisco Muni buses at the stops you use every day, on one list. Save your regular stops and the next buses are there the moment you open it, or before you open it, on a widget.',
+  },
+  {
+    q: 'Can I see Muni arrival times on my Home Screen or Lock Screen?',
+    a: 'Yes. Home Screen widgets show arrivals at your saved stops and your nearest stop, and Live Activities keep your bus on the Lock Screen while you wait, so you don’t have to open the app at all.',
+  },
+  {
+    q: 'Why not just use Google Maps or the Transit app?',
+    a: 'They’re trip planners, built for every journey anyone might take. My Bus SF is for the commute you already know: the same buses from the same stops every work day. It leaves out trip planning on purpose. <a href="/blog/google-maps-exists">Yes, I know Google Maps exists</a>.',
+  },
+  {
+    q: 'Is it like NextMuni?',
+    a: 'If you used to check NextMuni for when the next bus was coming, it’s the same idea in a modern iPhone app. Predictions come from 511.org’s regional real-time transit data.',
+  },
+  {
+    q: 'Does it have a subscription or ads?',
+    a: 'No. $0.99 once, with no subscription, no in-app purchases, no ads and no account. <a href="/blog/99">Why it costs 99¢</a>.',
+  },
+  {
+    q: 'Is this the official Muni app?',
+    a: 'No. My Bus SF is an independent app, not made by or affiliated with SFMTA or Muni. For tickets and passes, use SFMTA’s MuniMobile app.',
+  },
+];
 ---
 
 <Base
-  title={"My Bus SF — the bus app for San Franciscans"}
-  description={"The bus app for San Franciscans who know where they're going and how to get there."}
+  title={"My Bus SF — real-time Muni bus arrivals for iPhone"}
+  description={description}
   path="/mybussf"
   fonts="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&family=Overpass+Mono:wght@400;600&display=swap"
   css={css}
   og="mybussf/map"
   themeColor="#14171A"
+  schema={[
+    appSchema('mybussf', {
+      path: '/mybussf',
+      description,
+      type: ['MobileApplication'],
+      category: 'TravelApplication',
+      os: 'iOS',
+      features: [
+        'Real-time San Francisco Muni bus arrival predictions',
+        'Saved stops for your daily commute',
+        'Nearest bus stops',
+        'Home Screen widgets for saved stops and the nearest stop',
+        'Live Activities on the Lock Screen',
+        'Route map and the next three arrivals for each stop',
+        'No subscription, no ads, no account',
+      ],
+      keywords: ['Muni app', 'Muni bus tracker', 'SF bus times', 'San Francisco bus app', 'real-time Muni arrivals', 'NextMuni', 'Muni widget', 'SFMTA bus times'],
+    }),
+    faqSchema(faqs),
+  ]}
 >
   <div style="font-family:'Overpass',system-ui,sans-serif; font-size:18px; line-height:1.5; min-height:100vh; overflow-x:clip">
     <SiteHeader maxWidth={1240} background="rgba(20,23,26,0.94)" border="#2A2E33" color="#E9E6DF" accent="#FFB000" link="#FFB000" weight={800} navStyle="font-family:'Overpass Mono',monospace; font-size:14px; font-weight:400" />
@@ -33,7 +85,7 @@ const features = [
 
     <section data-screen-label="Hero" data-mb-hero style="max-width:1240px; margin:0 auto; padding:clamp(48px,8vw,120px) clamp(20px,4vw,48px) clamp(64px,8vw,112px); display:grid; gap:clamp(40px,6vw,80px)">
       <div style="display:grid; gap:28px; justify-items:start">
-        <span style="font-family:'Overpass Mono',monospace; font-size:14px; letter-spacing:0.08em; text-transform:uppercase; color:#C8361F">Real-time arrivals · iPhone</span>
+        <span style="font-family:'Overpass Mono',monospace; font-size:14px; letter-spacing:0.08em; text-transform:uppercase; color:#C8361F">Real-time Muni arrivals · iPhone</span>
         <h1 style="margin:0; font-weight:900; font-size:clamp(36px,4.4vw,60px); line-height:1.05; letter-spacing:-0.025em; text-wrap:balance">The bus app for San Franciscans who know where they’re going and how to get there.</h1>
         <div style="display:flex; flex-wrap:wrap; gap:12px 16px; align-items:center">
           <AppStoreButton app="mybussf" />
@@ -56,6 +108,8 @@ const features = [
         ))}
       </div>
     </section>
+
+    <AppFaq faqs={faqs} maxWidth={1240} ink="#14171A" body="#33373B" rule="#B9B4A9" link="#C8361F" headingStyle="font-weight:900; letter-spacing:-0.02em" questionStyle="font-weight:800" />
 
     <section id="support" data-section="Support" data-screen-label="Support" style="background:#FFB000; color:#14171A">
       <div style="max-width:1240px; margin:0 auto; padding:clamp(48px,7vw,96px) clamp(20px,4vw,48px); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:24px">
