@@ -133,7 +133,7 @@ export const CAREER: {
     ],
   },
   {
-    key: 'red9', when: '2023 – 2024', role: 'Red9 · Product &amp; brand',
+    key: 'red9', when: '2024', role: 'Red9 · Product &amp; brand',
     headline: 'I designed myself out of a job.', line: 'A full design system including responsive page elements and dashboard widget components allowed the client to iterate on their site long after the engagement.',
     notes: [
       '<strong>The hard part.</strong> They hired me for a growth website and a light rebrand, but every change still had to come through me. Then came the Health Check, which has to tell people their database is in worse shape than they thought.',
