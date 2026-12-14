@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CA Divorce Disclosure Workbook</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f3ee;--surface:#fff;--surface2:#faf7f4;
+  --border:#e5ddd4;--border2:#cfc4b8;
+  --text:#28221a;--muted:#8a7d6e;--muted2:#b5a898;
+  --accent:#b8622a;--accent2:#f2e0d4;
+  --green:#22a64d;--green-bg:#b8f3d3;
+  --blue:#2a5f8a;--blue-bg:#daeaf7;
+  --warn:#8a6b2a;--warn-bg:#f5ead0;
+  --radius:10px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.6;min-height:100vh}
+.screen{display:none}
+.screen.active{display:block}
+#welcome-screen.active{display:flex;min-height:100vh;align-items:center;justify-content:center;padding:40px 20px}
+#app-screen.active{display:flex;flex-direction:column;min-height:100vh}
+
+/* WELCOME */
+.wcard{background:var(--surface);border-radius:16px;padding:48px 44px;max-width:500px;width:100%;box-shadow:0 4px 32px rgba(0,0,0,.09);text-align:center}
+.eyebrow{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:14px}
+.wcard h1{font-family:'Lora',serif;font-size:30px;line-height:1.2;margin-bottom:14px}
+.wcard .sub{color:var(--muted);font-size:14px;margin-bottom:32px;line-height:1.7}
+.btn-stack{display:flex;flex-direction:column;gap:10px}
+.btn{padding:12px 22px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;border:none;transition:all .18s;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:#9d511f;transform:translateY(-1px)}
+.btn-outline{background:transparent;color:var(--text);border:1.5px solid var(--border2)}.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.w-notice{margin-top:16px;padding:11px 14px;border-radius:8px;font-size:13px;text-align:left;display:none}
+.w-notice.show{display:block}
+.w-notice.ok{background:var(--green-bg);color:var(--green)}
+.w-notice.warn{background:var(--warn-bg);color:var(--warn)}
+
+/* TOP NAV */
+.topnav{background:var(--surface);border-bottom:1px solid var(--border);height:54px;padding:0 24px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:200;flex-shrink:0}
+.tn-brand{font-family:'Lora',serif;font-size:15px;flex:1}.tn-brand span{color:var(--accent)}
+.save-pill{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.save-dot{width:7px;height:7px;border-radius:50%;background:var(--green);transition:background .3s}
+.save-dot.dirty{background:var(--warn)}
+.nav-btn{padding:6px 13px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;border:1.5px solid var(--border2);background:transparent;color:var(--text);font-family:'DM Sans',sans-serif;transition:all .15s}
+.nav-btn:hover{border-color:var(--accent);color:var(--accent)}
+.nav-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* LAYOUT */
+.app-body{display:flex;flex:1;min-height:0;height:calc(100vh - 54px)}
+.sidebar{width:232px;min-width:232px;background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:12px 0 24px;flex-shrink:0;position:sticky;top:54px;height:calc(100vh - 54px)}
+.main{flex:1;overflow-y:auto;padding:32px 40px 80px}
+
+/* SIDEBAR */
+.sb-label{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);padding:14px 20px 5px}
+.sb-item{display:flex;align-items:center;gap:9px;padding:9px 20px;cursor:pointer;font-size:13px;color:var(--muted);transition:all .15s;border-left:2px solid transparent}
+.sb-item:hover{color:var(--text);background:var(--surface2)}
+.sb-item.active{color:var(--accent);background:var(--accent2);border-left-color:var(--accent);font-weight:500}
+.sb-icon{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.sb-pct{margin-left:auto;width:22px;height:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+
+/* OVERALL PROGRESS */
+.ovr-prog{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:28px}
+.ovr-prog-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.ovr-prog-top .lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ovr-prog-top .pct{font-size:20px;font-family:'Lora',serif;color:var(--text)}
+.prog-track{background:var(--border);border-radius:100px;height:7px;overflow:hidden}
+.prog-fill{height:100%;background:var(--green);border-radius:100px;transition:width .45s cubic-bezier(.4,0,.2,1)}
+.ovr-chips{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+.chip{font-size:11px;padding:3px 9px;border-radius:100px;border:1px solid var(--border);color:var(--muted2);cursor:pointer;transition:all .15s}
+.chip:hover{transform:translateY(-1px);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.chip.done{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.chip.partial{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
+
+/* SECTION HEADER */
+.sec-header{margin-bottom:24px}
+.sec-header .eyebrow{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:7px}
+.sec-header h2{font-family:'Lora',serif;font-size:26px;margin-bottom:8px}
+.sec-header .desc{color:var(--muted);font-size:14px;line-height:1.7;max-width:600px}
+.form-tags{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.ftag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;background:var(--blue-bg);color:var(--blue);letter-spacing:.04em}
+
+/* SECTION PROGRESS BAR */
+.sec-prog-row{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.sec-prog-track{flex:1;background:var(--border);border-radius:100px;height:5px;overflow:hidden}
+.sec-prog-fill{height:100%;background:var(--green);border-radius:100px;transition:width .4s}
+.sec-prog-label{font-size:12px;font-weight:600;color:var(--muted);min-width:38px;text-align:right}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;margin-bottom:16px}
+.card-title{font-size:13px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card-badge{font-size:10px;font-weight:500;padding:2px 7px;border-radius:4px;background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+
+/* GRID */
+.g1{display:grid;gap:14px;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.g1:last-child,.g2:last-child,.g3:last-child{margin-bottom:0}
+
+/* FIELDS */
+.f{display:flex;flex-direction:column;gap:4px}
+.f label{font-size:12px;font-weight:500;color:var(--muted)}
+.f label .req{color:var(--accent);margin-left:2px}
+.f input,.f select,.f textarea{padding:9px 12px;border:1.5px solid var(--accent);border-radius:7px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);background:var(--surface);transition:border-color .15s;width:100%;height:40px}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--blue);border-width:2px}
+.f input.has-val,.f select.has-val,.f textarea.has-val{border-color:var(--border)}
+.f textarea{resize:vertical;min-height:76px;height:auto}
+.f .hint{font-size:11px;color:var(--muted2);margin-top:2px}
+
+/* REPEATING */
+.rep-item{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:10px}
+.rep-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.rep-title{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.rm-btn{background:none;border:none;cursor:pointer;color:var(--muted2);font-size:20px;line-height:1;width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:5px;transition:all .15s}
+.rm-btn:hover{color:#c0392b;background:#fdf0ef}
+.add-btn{display:flex;align-items:center;gap:8px;padding:9px 16px;border:1.5px dashed var(--border2);border-radius:8px;background:transparent;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--muted);width:100%;justify-content:center;transition:all .18s;margin-top:4px}
+.add-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent2)}
+
+/* MISSING FIELDS */
+.missing-table{width:100%;border-collapse:collapse;font-size:13px}
+.missing-table th{text-align:left;padding:8px 12px;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);border-bottom:2px solid var(--border)}
+.missing-table td{padding:8px 12px;border-bottom:1px solid var(--border)}
+.missing-table tr.missing-row{cursor:pointer;transition:background .12s}
+.missing-table tr.missing-row:hover{background:var(--accent2)}
+.missing-table .m-sec{font-weight:600;color:var(--text);white-space:nowrap}
+.missing-table .m-field{color:var(--muted)}
+.missing-count{font-size:14px;color:var(--muted);margin-bottom:18px}
+
+/* BANNERS */
+.info-bar{background:var(--blue-bg);border-left:3px solid var(--blue);border-radius:0 8px 8px 0;padding:11px 15px;margin-bottom:18px;font-size:13px;color:#1a3f5e;line-height:1.6}
+.info-bar strong{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px;color:var(--blue)}
+.warn-bar{background:var(--warn-bg);border-left:3px solid var(--warn);border-radius:0 8px 8px 0;padding:11px 15px;margin-bottom:18px;font-size:13px;color:#5a4010;line-height:1.6}
+.warn-bar strong{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px}
+
+/* PRINT VIEW */
+#print-view{display:none;position:fixed;inset:0;background:#f0ece8;z-index:300;overflow-y:auto}
+#print-view.open{display:block}
+.pv-topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:13px 32px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:10}
+.pv-topbar h2{font-family:'Lora',serif;font-size:17px;flex:1}
+.pv-doc{max-width:820px;margin:0 auto;padding:40px 32px 80px}
+.pv-form-block{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:32px;overflow:hidden}
+.pv-form-header{background:var(--text);color:#fff;padding:16px 24px;display:flex;align-items:flex-start;gap:14px}
+.pv-form-num{font-size:11px;font-weight:700;background:var(--accent);padding:3px 9px;border-radius:4px;letter-spacing:.05em;white-space:nowrap;margin-top:2px}
+.pv-form-title{font-family:'Lora',serif;font-size:18px}
+.pv-form-desc{font-size:12px;opacity:.7;margin-top:2px}
+.pv-section{padding:20px 24px;border-bottom:1px solid var(--border)}
+.pv-section:last-child{border-bottom:none}
+.pv-section-title{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.pv-row{display:flex;align-items:flex-start;margin-bottom:8px;font-size:13px;gap:10px}
+.pv-label{min-width:210px;color:var(--muted);font-weight:500;flex-shrink:0;padding-top:1px}
+.pv-val{color:var(--text);flex:1;border-bottom:1px solid var(--border);padding-bottom:2px}
+.pv-val.empty{color:var(--muted2);font-style:italic}
+.pv-item-block{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin-bottom:10px}
+.pv-item-title{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.pv-note{background:var(--warn-bg);border-radius:6px;padding:10px 14px;font-size:12px;color:var(--warn);margin-top:8px;line-height:1.6}
+@media print{
+  @page{size:8.5in 11in;margin:0.75in 0.75in 0.75in 0.75in}
+  *{background:transparent!important;color:#000!important;box-shadow:none!important;text-shadow:none!important}
+  body{background:#fff}
+  .topnav{display:none}
+  .sidebar{display:none}
+  .main{display:none}
+  .app-body{display:none}
+  .pv-topbar{display:none}
+  #print-view{display:block!important;position:static;overflow:visible;background:#fff}
+  .pv-doc{max-width:100%;padding:0;margin:0}
+
+  /* Title block — centered vertically on first page */
+  .pv-doc > div:first-child{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:6in;page-break-after:always;margin:0;padding:0;text-align:center
+  }
+
+  /* Form blocks */
+  .pv-form-block{page-break-inside:auto;margin-bottom:24px;background:#fff;border-radius:0}
+  .pv-form-block[data-form-name="OUTSTANDING"],
+  .pv-form-block[data-form-name="FL-140"],
+  .pv-form-block[data-form-name="FL-141"],
+  .pv-form-block[data-form-name="FL-142"],
+  .pv-form-block[data-form-name="FL-150"]{page-break-after:always}
+
+  .pv-form-header{background:#000;color:#fff;padding:12px 16px;border-radius:0}
+  .pv-form-num{background:#000;color:#fff}
+  .pv-section{padding:14px 16px;border-bottom:1px solid #ddd;page-break-inside:avoid}
+  .pv-section:first-child{page-break-inside:avoid}
+  .pv-section:last-child{border-bottom:1px solid #ddd}
+  .pv-section-title{color:#000;font-weight:700;margin-bottom:10px}
+  .pv-continuation-header{font-size:9px;color:#999;text-align:right;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #ddd;page-break-inside:avoid}
+  .pv-row{margin-bottom:6px;font-size:12px;page-break-inside:avoid}
+  .pv-label{min-width:180px;color:#000;font-weight:600}
+  .pv-val{color:#000;border-bottom:1px solid #999;padding-bottom:1px}
+  .pv-val.empty{background:#ffebee;color:#c62828;font-weight:600;padding:2px 6px;border-radius:2px;border-bottom:none;font-size:11px;font-style:normal}
+  .pv-item-block{background:#fff;border:1px solid #ccc;border-radius:0;padding:10px 12px;margin-bottom:8px;page-break-inside:avoid}
+  .pv-item-title{color:#000;font-weight:700}
+  .pv-note{background:#fff;border:1px solid #999;border-left:3px solid #000;color:#000;padding:8px 10px}
+  .pv-form-title{color:#000;font-size:16px}
+  .pv-form-desc{color:#333}
+  h1,h2,h3,h4,h5,h6{page-break-after:avoid}
+  table{border-collapse:collapse}
+  tr{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<!-- WELCOME SCREEN -->
+<div id="welcome-screen" class="screen active">
+  <div class="wcard">
+    <div class="eyebrow">California Divorce</div>
+    <h1>Disclosure Workbook</h1>
+    <p class="sub">Enter your financial information once — organized by topic, not by form. The app maps everything to FL-140, FL-141, FL-142, and FL-150 automatically. Your progress saves to a file on your computer as you type.</p>
+    <div class="btn-stack">
+      <button class="btn btn-primary" onclick="newFile()">📄 Start new workbook</button>
+      <button class="btn btn-outline" onclick="openFile()">📂 Open existing workbook</button>
+    </div>
+    <div class="w-notice" id="w-notice"></div>
+    <p style="margin-top:20px;font-size:12px;color:var(--muted2)">Requires Chrome or Edge &nbsp;·&nbsp; Your data never leaves your computer</p>
+  </div>
+</div>
+
+<!-- APP SCREEN -->
+<div id="app-screen" class="screen">
+  <nav class="topnav">
+    <div class="tn-brand">CA Divorce <span>Workbook</span></div>
+    <div class="save-pill"><div class="save-dot" id="save-dot"></div><span id="save-label">Saved</span></div>
+    <button class="nav-btn" onclick="manualSave()">💾 Save now</button>
+    <button class="nav-btn" onclick="openPrintView()">📋 Print view for lawyer</button>
+  </nav>
+  <div class="app-body">
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-label">Setup</div>
+      <div class="sb-item active" data-sec="case" onclick="goSection('case')"><span class="sb-icon">⚖️</span>Case Info<span class="sb-pct" id="pct-case">0%</span></div>
+      <div class="sb-item" data-sec="personal" onclick="goSection('personal')"><span class="sb-icon">👤</span>Personal Info<span class="sb-pct" id="pct-personal">0%</span></div>
+      <div class="sb-label">Finances</div>
+      <div class="sb-item" data-sec="income" onclick="goSection('income')"><span class="sb-icon">💼</span>Income<span class="sb-pct" id="pct-income">0%</span></div>
+      <div class="sb-item" data-sec="expenses" onclick="goSection('expenses')"><span class="sb-icon">🧾</span>Monthly Expenses<span class="sb-pct" id="pct-expenses">0%</span></div>
+      <div class="sb-item" data-sec="accounts" onclick="goSection('accounts')"><span class="sb-icon">🏦</span>Bank Accounts<span class="sb-pct" id="pct-accounts">0%</span></div>
+      <div class="sb-item" data-sec="property" onclick="goSection('property')"><span class="sb-icon">🏠</span>Property &amp; Assets<span class="sb-pct" id="pct-property">0%</span></div>
+      <div class="sb-item" data-sec="debts" onclick="goSection('debts')"><span class="sb-icon">💳</span>Debts &amp; Loans<span class="sb-pct" id="pct-debts">0%</span></div>
+      <div class="sb-item" data-sec="retirement" onclick="goSection('retirement')"><span class="sb-icon">🏛️</span>Retirement &amp; Investments<span class="sb-pct" id="pct-retirement">0%</span></div>
+      <div class="sb-item" data-sec="taxes" onclick="goSection('taxes')"><span class="sb-icon">📋</span>Tax Returns<span class="sb-pct" id="pct-taxes">0%</span></div>
+      <div class="sb-item" data-sec="service" onclick="goSection('service')"><span class="sb-icon">📬</span>Service Details<span class="sb-pct" id="pct-service">0%</span></div>
+      <div class="sb-item" data-sec="other" onclick="goSection('other')"><span class="sb-icon">📝</span>Other &amp; Notes<span class="sb-pct" id="pct-other">0%</span></div>
+      <div class="sb-label">Review</div>
+      <div class="sb-item" data-sec="missing" onclick="goSection('missing')"><span class="sb-icon">🔍</span>What's Missing</div>
+    </aside>
+    <main class="main" id="main-content">
+
+      <!-- OVERALL PROGRESS -->
+      <div class="ovr-prog">
+        <div class="ovr-prog-top"><span class="lbl">Overall Progress</span><span class="pct" id="ovr-pct">0%</span></div>
+        <div class="prog-track"><div class="prog-fill" id="ovr-bar" style="width:0%"></div></div>
+        <div class="ovr-chips" id="ovr-chips"></div>
+      </div>
+
+      <!-- CASE INFO -->
+      <section id="sec-case" class="sec-panel">
+        <div class="sec-header"><div class="eyebrow">Section 1 of 11</div><h2>Case Information</h2><p class="desc">Identifying info used on all four forms. Your case number is on your original petition receipt.</p><div class="form-tags"><span class="ftag">FL-140</span><span class="ftag">FL-141</span><span class="ftag">FL-142</span><span class="ftag">FL-150</span></div></div>
+        <div class="sec-prog-row"><div class="sec-prog-track"><div class="sec-prog-fill" id="sp-case" style="width:0%"></div></div><div class="sec-prog-label" id="sl-case">0%</div></div>
+        <div class="card">
+          <div class="card-title">Court &amp; Case</div>
+          <div class="g2">
+            <div class="f"><label>Case Number <span class="req">*</span></label><input type="text" id="case_number" placeholder="e.g. 24FL012345" oninput="fc(this)"><div class="hint">On your petition filing receipt</div></div>
+            <div class="f"><label>County <span class="req">*</span></label><input type="text" id="case_county" placeholder="e.g. Los Angeles" oninput="fc(this)"></div>
+          </div>
+          <div class="g2">
+            <div class="f"><label>Your Role <span class="req">*</span></label><select id="case_role" onchange="fc(this)"><option value="">Select…</option><option>Petitioner (you filed)</option><option>Respondent (you were served)</option></select></div>
+            <div class="f"><label>Disclosure Type</label><select id="case_disc_type" onchange="fc(this)"><option value="">Select…</option><option>Preliminary Declaration</option><option>Final Declaration</option></select></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Parties</div>
+          <div class="g2">
+            <div class="f"><label>Petitioner Full Name <span class="req">*</span></label><input type="text" id="party_petitioner" placeholder="Full legal name" oninput="fc(this)"></div>
+            <div class="f"><label>Respondent Full Name <span class="req">*</span></label><input type="text" id="party_respondent" placeholder="Full legal name" oninput="fc(this)"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Your Attorney <span class="card-badge">If represented</span></div>
+          <div class="g2">
+            <div class="f"><label>Attorney Name</label><input type="text" id="atty_name" placeholder="Leave blank if self-represented" oninput="fc(this)"></div>
+            <div class="f"><label>State Bar #</label><input type="text" id="atty_bar" oninput="fc(this)"></div>
+          </div>
+          <div class="g2">
+            <div class="f"><label>Phone</label><input type="tel" id="atty_phone" oninput="fc(this)"></div>
+            <div class="f"><label>Email</label><input type="email" id="atty_email" oninput="fc(this)"></div>
+          </div>
+          <div class="g1"><div class="f"><label>Address</label><input type="text" id="atty_addr" oninput="fc(this)"></div></div>
+        </div>
+      </section>
+
+      <!-- PERSONAL INFO -->
+      <section id="sec-personal" class="sec-panel" style="display:none">
+        <div class="sec-header"><div class="eyebrow">Section 2 of 11</div><h2>Your Personal Information</h2><p class="desc">Your contact details and employment info for FL-150 and FL-140.</p><div class="form-tags"><span class="ftag">FL-140</span><span class="ftag">FL-150</span></div></div>
+        <div class="sec-prog-row"><div class="sec-prog-track"><div class="sec-prog-fill" id="sp-personal" style="width:0%"></div></div><div class="sec-prog-label" id="sl-personal">0%</div></div>
+        <div class="card">
+          <div class="card-title">Contact Details</div>
+          <div class="g2">
+            <div class="f"><label>Your Full Legal Name <span class="req">*</span></label><input type="text" id="my_name" placeholder="As on official documents" oninput="fc(this)"></div>
+            <div class="f"><label>Date of Birth</label><input type="date" id="my_dob" oninput="fc(this)"></div>
+          </div>
+          <div class="g1"><div class="f"><label>Your Address <span class="req">*</span></label><input type="text" id="my_address" placeholder="Street address" oninput="fc(this)"></div></div>
+          <div class="g3">
+            <div class="f"><label>City</label><input type="text" id="my_city" oninput="fc(this)"></div>
+            <div class="f"><label>State</label><input type="text" id="my_state" value="CA" oninput="fc(this)"></div>
+            <div class="f"><label>ZIP</label><input type="text" id="my_zip" oninput="fc(this)"></div>
+          </div>
+          <div class="g2">
+            <div class="f"><label>Phone</label><input type="tel" id="my_phone" oninput="fc(this)"></div>
+            <div class="f"><label>Email</label><input type="email" id="my_email" oninput="fc(this)"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Employment</div>
+          <div class="g2">
+            <div class="f"><label>Employer Name</label><input type="text" id="emp_name" oninput="fc(this)"></div>
+            <div class="f"><label>Job Title</label><input type="text" id="emp_title" oninput="fc(this)"></div>
+          </div>
+          <div class="g2">
+            <div class="f"><label>Employer Address</label><input type="text" id="emp_address" oninput="fc(this)"></div>
+            <div class="f"><label>Employment Start Date</label><input type="date" id="emp_start" oninput="fc(this)"></div>
+          </div>
+          <div class="g2">
+            <div class="f"><label>Tax Filing Status</label><select id="tax_filing_status" onchange="fc(this)"><option value="">Select…</option><option>Single</option><option>Married Filing Jointly</option><option>Married Filing Separately</option><option>Head of Household</option></select></div>
+            <div class="f"><label>Estimated Spouse Gross Monthly Income</label><input type="text" id="spouse_est_income" placeholder="$ rough estimate is fine" oninput="fc(this)"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INCOME -->
+      <section id="sec-income" class="sec-panel" style="display:none">
+        <div class="sec-header"><div class="eyebrow">Section 3 of 11</div><h2>Income</h2><p class="desc">All income sources. Feeds into FL-150 pages 1 and 2. Attach your 2 most recent pay stubs.</p><div class="form-tags"><span class="ftag">FL-150</span></div></div>
+        <div class="sec-prog-row"><div class="sec-prog-track"><div class="sec-prog-fill" id="sp-income" style="width:0%"></div></div><div class="sec-prog-label" id="sl-income">0%</div></div>
+        <div class="card">
+          <div class="card-title">Employment Income</div>
+          <div class="g2">
+            <div class="f"><label>Gross Monthly Salary/Wages <span class="req">*</span></label><input type="text" id="inc_gross_monthly" placeholder="$ before taxes" oninput="fc(this)"></div>
+            <div class="f"><label>Net Monthly Take-Home Pay</label><input type="text" id="inc_net_monthly" placeholder="$ after taxes" oninput="fc(this)"></div>
+          </div>
+          <div class="g2">
+            <div class="f"><label>Total Gross Income — Last 12 Months</label><input type="text" id="inc_last12" placeholder="$" oninput="fc(this)"></div>
+            <div class="f"><label>Total Gross Income — Last Month</label><input type="text" id="inc_last_month" placeholder="$" oninput="fc(this)"></div>
+          </div>
+          <div class="g2">
+            <div class="f"><label>Overtime (monthly average)</label><input type="text" id="inc_overtime" placeholder="$" oninput="fc(this)"></div>
+            <div class="f"><label>Bonuses / Commissions (monthly avg)</label><input type="text" id="inc_bonus" placeholder="$" oninput="fc(this)"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Self-Employment / Freelance</div>
+          <div class="info-bar"><strong>Self-employed?</strong>Attach a profit &amp; loss statement or Schedule C instead of pay stubs.</div>
+          <div class="g2">
+            <div class="f"><label>Business Name</label><input type="text" id="se_biz_name" oninput="fc(this)"></div>
+            <div class="f"><label>Type of Business</label><input type="text" id="se_biz_type" placeholder="e.g. Consulting, Design" oninput="fc(this)"></div>
+          </div>
+          <div class="g3">
+            <div class="f"><label>Gross Monthly Income</label><input type="text" id="se_gross" placeholder="$" oninput="fc(this)"></div>
+            <div class="f"><label>Monthly Business Expenses</label><input type="text" id="se_expenses" placeholder="$" oninput="fc(this)"></div>
+            <div class="f"><label>Net Monthly (gross − expenses)</label><input type="text" id="se_net" placeholder="$" oninput="fc(this)"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Investment &amp; Dividend Income</div>
+          <div class="g2">
+            <div class="f"><label>Monthly Dividends</label><input type="text" id="inc_dividends" placeholder="$" oninput="fc(this)"></div>
+            <div class="f"><label>Monthly Interest Income</label><input type="text" id="inc_interest" placeholder="$" oninput="fc(this)"></div>
+          </div>
+          <div class="g2">
+            <div class="f"><label>Capital Gains (monthly avg)</label><input type="text" id="inc_cap_gains" placeholder="$" oninput="fc(this)"></div>
+            <div class="f"><label>Other Investment Income</label><input type="text" id="inc_invest_other" placeholder="$" oninput="fc(this)"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Other Income &amp; Deductions</div>
+          <div class="g2">
+            <div class="f"><label>Support Received (spousal/child)</label><input type="text" id="inc_support_recv" placeholder="$" oninput="fc(this)"></div>
+            <div class="f"><label>Benefits (unemployment, disability)</label><input type="text" id="inc_benefits" placeholder="$" oninput="fc(this)"></div>
+          </div>
+          <div class="g1"><div class="f"><label>Other Income — describe</label><textarea id="inc_other_desc" placeholder="Source and monthly amount…" oninput="fc(this)"></textarea></div></div>
+          <div class="g2">
+            <div class="f"><label>Health Insurance Deduction (from paycheck)</label><input type="text" id="ded_health" placeholder="$" oninput="fc(this)"></div>
+            <div class="f"><label>401(k)/Retirement Contribution (from paycheck)</label><input type="text" id="ded_retirement" placeholder="$" oninput="fc(this)"></div>
+          </div>
+          <div class="g2">
+            <div class="f"><label>Union Dues</label><input type="text" id="ded_union" placeholder="$" oninput="fc(this)"></div>
+            <div class="f"><label>Other Payroll Deductions</label><input type="text" id="ded_other" placeholder="$" oninput="fc(this)"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXPENSES -->
+      <section id="sec-expenses" class="sec-panel" style="display:none">
+        <div class="sec-header"><div class="eyebrow">Section 4 of 11</div><h2>Monthly Expenses</h2><p class="desc">Estimated monthly living expenses for FL-150 page 3. FL-150 has a built-in "estimated" checkbox — so estimates are fine here.</p><div class="form-tags"><span class="ftag">FL-150</span></div></div>
+        <div class="sec-prog-row"><div class="sec-prog-track"><div class="sec-prog-fill" id="sp-expenses" style="width:0%"></div></div><div class="sec-prog-label" id="sl-expenses">0%</div></div>
+        <div class="card">
+          <div class="card-title">Housing</div>
+          <div class="g2">
+            <div class="f"><label>Rent or Mortgage <span class="req">*</span></label><input type="text" id="exp_housing" placeholder="$" oninput="fc(this)"></div>
+            <div class="f"><label>Property Taxes (if not in mortgage)</label><input type="text" id="exp_prop_tax" placeholder="$" oninput="fc(this)"></div>
+          </div>
+          <div class="g2">
+            <div class="f"><label>Home/Renter Insurance</label><input type="text" id="exp_home_ins" placeholder="$" oninput="fc(this)"></div>
+            <div class="f"><label>HOA Fees</label><input type="text" id="exp_hoa" placeholder="$" oninput="fc(this)"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Utilities &amp; Communications</div>
+          <div class="g3">
+            <div class="f"><label>Electricity &amp; Gas</label><input type="text" id="exp_util_elec" placeholder="$" oninput="fc(this)"></div>
+            <div class="f"><label>Water &amp; Garbage</label><input type="text" id="exp_util_water" placeholder="$" oninput="fc(this)"></div>
+            <div class="f"><label>Phone</label><input type="text" id="exp_phone" placeholder="$" oninput="fc(this)"></div>
+          </div>
+          <div class="g2">
+            <div class="f"><label>Internet / Cable</label><input type="text" id="exp_internet" placeholder="$" oninput="fc(this)"></div>
+            <div class="f"><label>Other Utilities</label><input type="text" id="exp_util_other" placeholder="$" oninput="fc(this)"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Food &amp; Household</div>
+          <div class="g3">
+            <div class="f"><label>Groceries</label><input type="text" id="exp_groceries" placeholder="$" oninput="fc(this)"></div>
+            <div class="f"><label>Dining Out</label><input type="text" id="exp_dining" placeholder="$" oninput="fc(this)"></div>
+            <div class="f"><label>Household Supplies</label><input type="text" id="exp_household" placeholder="$" oninput="fc(this)"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Transportation</div>
+          <div class="g2">
+            <div class="f"><label>Car Payment(s)</label><input type="text" id="exp_car_payment" placeholder="$" oninput="fc(this)"></div>
+            <div class="f"><label>Car Insurance</label><input type="text" id="exp_car_ins" placeholder="$" oninput="fc(this)"></div>
+          </div>
+          <div class="g2">
+            <div class="f"><label>Gas</label><input type="text" id="exp_gas" placeholder="$" oninput="fc(this)"></div>
+            <div class="f"><label>Parking / Tolls / Transit</label><input type="text" id="exp_transit" placeholder="$" oninput="fc(this)"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Health &amp; Medical</div>
+          <div class="g2">
+            <div class="f"><label>Health Insurance (out-of-pocket)</label><input type="text" id="exp_health_ins" placeholder="$" oninput="fc(this)"></div>
+            <div class="f"><label>Dental / Vision</label><input type="text" id="exp_dental" placeholder="$" oninput="fc(this)"></div>
+          </div>
+          <div class="g2">
+            <div class="f"><label>Out-of-Pocket Medical / Rx</label><input type="text" id="exp_medical" placeholder="$" oninput="fc(this)"></div>
+            <div class="f"><label>Therapy / Mental Health</label><input type="text" id="exp_therapy" placeholder="$" oninput="fc(this)"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Children <span class="card-badge">If applicable</span></div>
+          <div class="g2">
+            <div class="f"><label>Childcare / Daycare</label><input type="text" id="exp_childcare" placeholder="$" oninput="fc(this)"></div>
+            <div class="f"><label>Education / Tuition</label><input type="text" id="exp_education" placeholder="$" oninput="fc(this)"></div>
+          </div>
+          <div class="g2">
+            <div class="f"><label>Activities / Sports</label><input type="text" id="exp_child_act" placeholder="$" oninput="fc(this)"></div>
+            <div class="f"><label>Child Health / Clothing</label><input type="text" id="exp_child_health" placeholder="$" oninput="fc(this)"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Other Expenses</div>
+          <div class="g3">
+            <div class="f"><label>Life Insurance</label><input type="text" id="exp_life_ins" placeholder="$" oninput="fc(this)"></div>
+            <div class="f"><label>Pet Care</label><input type="text" id="exp_pets" placeholder="$" oninput="fc(this)"></div>
+            <div class="f"><label>Entertainment / Subscriptions</label><input type="text" id="exp_entertainment" placeholder="$" oninput="fc(this)"></div>
+          </div>
+          <div class="g1"><div class="f"><label>Any Other Expenses (describe)</label><textarea id="exp_other" placeholder="Description and monthly amount…" oninput="fc(this)"></textarea></div></div>
+        </div>
+      </section>
+
+      <!-- BANK ACCOUNTS -->
+      <section id="sec-accounts" class="sec-panel" style="display:none">
+        <div class="sec-header"><div class="eyebrow">Section 5 of 11</div><h2>Bank Accounts</h2><p class="desc">All checking, savings, money market, and cash accounts. Include every account even with a small balance. Note community vs separate property.</p><div class="form-tags"><span class="ftag">FL-142</span><span class="ftag">FL-150</span></div></div>
+        <div class="sec-prog-row"><div class="sec-prog-track"><div class="sec-prog-fill" id="sp-accounts" style="width:0%"></div></div><div class="sec-prog-label" id="sl-accounts">0%</div></div>
+        <div class="info-bar"><strong>Tip</strong>Attach recent bank statements. Use the most recent statement or online balance.</div>
+        <div id="accounts-list"></div>
+        <button class="add-btn" onclick="addItem('accounts')">＋ Add bank account</button>
+      </section>
+
+      <!-- PROPERTY & ASSETS -->
+      <section id="sec-property" class="sec-panel" style="display:none">
+        <div class="sec-header"><div class="eyebrow">Section 6 of 11</div><h2>Property &amp; Assets</h2><p class="desc">Real estate, vehicles, and significant personal property. Zillow estimate or tax assessment is fine for real estate. Kelley Blue Book for vehicles.</p><div class="form-tags"><span class="ftag">FL-142</span></div></div>
+        <div class="sec-prog-row"><div class="sec-prog-track"><div class="sec-prog-fill" id="sp-property" style="width:0%"></div></div><div class="sec-prog-label" id="sl-property">0%</div></div>
+        <div class="card"><div class="card-title">Real Estate</div><div id="realestate-list"></div><button class="add-btn" onclick="addItem('realestate')">＋ Add property</button></div>
+        <div class="card" style="margin-top:16px"><div class="card-title">Vehicles</div><div id="vehicles-list"></div><button class="add-btn" onclick="addItem('vehicles')">＋ Add vehicle</button></div>
+        <div class="card" style="margin-top:16px"><div class="card-title">Other Valuable Property <span class="card-badge">Jewelry, art, electronics, furniture</span></div><div class="info-bar"><strong>Note</strong>List items over ~$1,000. Furniture can be listed as a total estimate.</div><div id="otherprop-list"></div><button class="add-btn" onclick="addItem('otherprop')">＋ Add item</button></div>
+      </section>
+
+      <!-- DEBTS -->
+      <section id="sec-debts" class="sec-panel" style="display:none">
+        <div class="sec-header"><div class="eyebrow">Section 7 of 11</div><h2>Debts &amp; Loans</h2><p class="desc">Credit cards, loans, student loans, medical debt, tax debt. Include debts in your name only AND joint debts.</p><div class="form-tags"><span class="ftag">FL-142</span><span class="ftag">FL-150</span></div></div>
+        <div class="sec-prog-row"><div class="sec-prog-track"><div class="sec-prog-fill" id="sp-debts" style="width:0%"></div></div><div class="sec-prog-label" id="sl-debts">0%</div></div>
+        <div class="info-bar"><strong>Unfiled tax returns?</strong>List any tax year where a return was not filed as a debt here. Use debt type "Tax debt (unfiled return)" and note the year and estimated amount in the notes field.</div>
+        <div id="debts-list"></div>
+        <button class="add-btn" onclick="addItem('debts')">＋ Add debt</button>
+      </section>
+
+      <!-- RETIREMENT & INVESTMENTS -->
+      <section id="sec-retirement" class="sec-panel" style="display:none">
+        <div class="sec-header"><div class="eyebrow">Section 8 of 11</div><h2>Retirement &amp; Investments</h2><p class="desc">401(k), IRA, pensions, brokerage accounts, and crypto. Retirement accounts are excluded from the FL-150 net asset total but required on FL-142.</p><div class="form-tags"><span class="ftag">FL-142</span><span class="ftag">FL-150</span></div></div>
+        <div class="sec-prog-row"><div class="sec-prog-track"><div class="sec-prog-fill" id="sp-retirement" style="width:0%"></div></div><div class="sec-prog-label" id="sl-retirement">0%</div></div>
+        <div class="card"><div class="card-title">Retirement Accounts</div><div id="retirement-list"></div><button class="add-btn" onclick="addItem('retirement')">＋ Add retirement account</button></div>
+        <div class="card" style="margin-top:16px"><div class="card-title">Investment &amp; Brokerage Accounts</div><div id="investments-list"></div><button class="add-btn" onclick="addItem('investments')">＋ Add investment account</button></div>
+      </section>
+
+      <!-- TAX RETURNS -->
+      <section id="sec-taxes" class="sec-panel" style="display:none">
+        <div class="sec-header"><div class="eyebrow">Section 9 of 11</div><h2>Tax Returns</h2><p class="desc">You must attach the last 2 years of filed tax returns to FL-140. Track status here and note any unfiled years transparently.</p><div class="form-tags"><span class="ftag">FL-140</span></div></div>
+        <div class="sec-prog-row"><div class="sec-prog-track"><div class="sec-prog-fill" id="sp-taxes" style="width:0%"></div></div><div class="sec-prog-label" id="sl-taxes">0%</div></div>
+        <div class="warn-bar"><strong>Required attachment</strong>Actual tax return documents must be physically attached when you serve FL-140. This section tracks their status.</div>
+        <div class="card">
+          <div class="card-title">Most Recent Tax Year</div>
+          <div class="g2">
+            <div class="f"><label>Tax Year <span class="req">*</span></label><input type="text" id="tax1_year" placeholder="e.g. 2024" oninput="fc(this)"></div>
+            <div class="f"><label>Return Status <span class="req">*</span></label><select id="tax1_status" onchange="fc(this)"><option value="">Select…</option><option>Filed — have copy</option><option>Filed — need to obtain copy</option><option>Not filed — will file before serving</option><option>Not filed — disclosing as unfiled</option></select></div>
+          </div>
+          <div class="g2">
+            <div class="f"><label>Filing Type</label><select id="tax1_filing_type" onchange="fc(this)"><option value="">Select…</option><option>Filed jointly with spouse</option><option>Filed separately</option><option>N/A — not filed</option></select></div>
+            <div class="f"><label>Where is the copy?</label><input type="text" id="tax1_location" placeholder="e.g. TurboTax, accountant, IRS.gov" oninput="fc(this)"></div>
+          </div>
+          <div class="g1"><div class="f"><label>Notes (especially if not filed)</label><textarea id="tax1_notes" placeholder="e.g. Return not filed due to… Estimated amount owed: $…" oninput="fc(this)"></textarea></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Prior Tax Year</div>
+          <div class="g2">
+            <div class="f"><label>Tax Year <span class="req">*</span></label><input type="text" id="tax2_year" placeholder="e.g. 2023" oninput="fc(this)"></div>
+            <div class="f"><label>Return Status <span class="req">*</span></label><select id="tax2_status" onchange="fc(this)"><option value="">Select…</option><option>Filed — have copy</option><option>Filed — need to obtain copy</option><option>Not filed — will file before serving</option><option>Not filed — disclosing as unfiled</option></select></div>
+          </div>
+          <div class="g2">
+            <div class="f"><label>Filing Type</label><select id="tax2_filing_type" onchange="fc(this)"><option value="">Select…</option><option>Filed jointly with spouse</option><option>Filed separately</option><option>N/A — not filed</option></select></div>
+            <div class="f"><label>Where is the copy?</label><input type="text" id="tax2_location" placeholder="e.g. TurboTax, accountant, IRS.gov" oninput="fc(this)"></div>
+          </div>
+          <div class="g1"><div class="f"><label>Notes (especially if not filed)</label><textarea id="tax2_notes" placeholder="e.g. Return not filed due to… Estimated amount owed: $…" oninput="fc(this)"></textarea></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">How to Get Missing Returns <span class="card-badge">Reference</span></div>
+          <p style="font-size:13px;color:var(--muted);line-height:1.9"><strong style="color:var(--text)">IRS Transcript:</strong> irs.gov/individuals/get-transcript — free, available online<br><strong style="color:var(--text)">TurboTax / H&amp;R Block:</strong> Log in and download prior-year PDFs<br><strong style="color:var(--text)">Your accountant:</strong> Required to provide copies they prepared<br><strong style="color:var(--text)">Jointly filed:</strong> Either spouse can request transcript from IRS independently</p>
+        </div>
+      </section>
+
+      <!-- SERVICE DETAILS -->
+      <section id="sec-service" class="sec-panel" style="display:none">
+        <div class="sec-header"><div class="eyebrow">Section 10 of 11</div><h2>Service Details</h2><p class="desc">How and when you served the disclosure package on your spouse. Goes on FL-141, which IS filed with the court.</p><div class="form-tags"><span class="ftag">FL-141</span></div></div>
+        <div class="sec-prog-row"><div class="sec-prog-track"><div class="sec-prog-fill" id="sp-service" style="width:0%"></div></div><div class="sec-prog-label" id="sl-service">0%</div></div>
+        <div class="warn-bar"><strong>Important</strong>You cannot serve the documents yourself. Any adult over 18 who is not you must mail or hand-deliver them.</div>
+        <div class="card">
+          <div class="card-title">Service of Preliminary Disclosure</div>
+          <div class="g2">
+            <div class="f"><label>Date Served</label><input type="date" id="svc_date" oninput="fc(this)"><div class="hint">Leave blank if not yet served</div></div>
+            <div class="f"><label>Method of Service</label><select id="svc_method" onchange="fc(this)"><option value="">Select…</option><option>U.S. Mail</option><option>Personal delivery</option><option>Email (if court permits)</option><option>Not yet served</option></select></div>
+          </div>
+          <div class="g2">
+            <div class="f"><label>Name of Server (the adult who served, not you)</label><input type="text" id="svc_server_name" oninput="fc(this)"></div>
+            <div class="f"><label>Server's Address</label><input type="text" id="svc_server_addr" oninput="fc(this)"></div>
+          </div>
+          <div class="g1"><div class="f"><label>Address Documents Were Sent To</label><input type="text" id="svc_sent_to" placeholder="Spouse's or their attorney's address" oninput="fc(this)"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Spouse Details for Service</div>
+          <div class="g2">
+            <div class="f"><label>Spouse's Address</label><input type="text" id="spouse_address" oninput="fc(this)"></div>
+            <div class="f"><label>Spouse's Attorney (if any)</label><input type="text" id="spouse_atty" oninput="fc(this)"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Final Disclosure <span class="card-badge">May be waived</span></div>
+          <div class="g1"><div class="f"><label>Final Disclosure Status</label><select id="final_disc_status" onchange="fc(this)"><option value="">Select…</option><option>Both parties agree to waive (requires FL-144)</option><option>Will complete final disclosure</option><option>Not yet determined</option></select></div></div>
+          <div class="g1" style="margin-top:14px"><div class="f"><label>Service Notes</label><textarea id="svc_notes" placeholder="Additional notes…" oninput="fc(this)"></textarea></div></div>
+        </div>
+      </section>
+
+      <!-- OTHER & NOTES -->
+      <section id="sec-other" class="sec-panel" style="display:none">
+        <div class="sec-header"><div class="eyebrow">Section 11 of 11</div><h2>Other &amp; Notes</h2><p class="desc">Business interests, post-separation opportunities, and anything else that needs disclosing.</p><div class="form-tags"><span class="ftag">FL-140</span><span class="ftag">FL-142</span></div></div>
+        <div class="sec-prog-row"><div class="sec-prog-track"><div class="sec-prog-fill" id="sp-other" style="width:0%"></div></div><div class="sec-prog-label" id="sl-other">0%</div></div>
+        <div class="card"><div class="card-title">Business Interests</div><div class="info-bar"><strong>Required on FL-142</strong>List any business you own or co-own, including LLCs and sole proprietorships.</div><div id="businesses-list"></div><button class="add-btn" onclick="addItem('businesses')">＋ Add business interest</button></div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-title">Post-Separation Information</div>
+          <div class="info-bar"><strong>FL-140 Requirement</strong>California law requires disclosure of any investment opportunity since your separation date that originated from the marriage period.</div>
+          <div class="g1"><div class="f"><label>Date of Separation</label><input type="date" id="date_separation" oninput="fc(this)"></div></div>
+          <div class="g1"><div class="f"><label>Post-Separation Investment Opportunities (describe or write "None")</label><textarea id="post_sep_opps" placeholder="Describe any…" oninput="fc(this)"></textarea></div></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-title">Additional Community Property Notes</div>
+          <div class="g1"><div class="f"><label>Additional facts about community property valuation</label><textarea id="community_prop_notes" placeholder="Any facts about the value of community property…" oninput="fc(this)"></textarea></div></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-title">General Notes for Your Lawyer</div>
+          <div class="g1"><div class="f"><label>Questions, uncertainties, or anything else to flag</label><textarea id="general_notes" style="min-height:120px" placeholder="Notes, questions, things you're unsure about…" oninput="fc(this)"></textarea></div></div>
+        </div>
+      </section>
+
+      <!-- WHAT'S MISSING -->
+      <section id="sec-missing" class="sec-panel" style="display:none">
+        <div class="sec-header"><div class="eyebrow">Review</div><h2>What's Missing</h2><p class="desc">Fields that still need to be filled in. Click any row to jump to that field.</p></div>
+        <div id="missing-content"></div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- PRINT VIEW -->
+<div id="print-view">
+  <div class="pv-topbar">
+    <h2>📋 Print View — For Your Lawyer</h2>
+    <button class="nav-btn" onclick="window.print()">🖨 Print</button>
+    <button class="nav-btn" onclick="closePrintView()">✕ Close</button>
+  </div>
+  <div class="pv-doc" id="pv-doc"></div>
+</div>
+
+<script>
+// ═══ STATE ═══
+let fileHandle = null;
+let saveData = {};
+let dynData = {
+  accounts:[], realestate:[], vehicles:[], otherprop:[],
+  debts:[], retirement:[], investments:[], businesses:[]
+};
+let dirty = false;
+let saveTimer = null;
+
+// ═══ FILE API ═══
+async function newFile() {
+  try {
+    fileHandle = await window.showSaveFilePicker({
+      suggestedName: 'divorce-progress.json',
+      types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }]
+    });
+    saveData = {}; dynData = { accounts:[], realestate:[], vehicles:[], otherprop:[], debts:[], retirement:[], investments:[], businesses:[] };
+    await writeSave();
+    startApp();
+  } catch(e) { if (e.name !== 'AbortError') wNotice('Could not create file. Please try again.', 'warn'); }
+}
+
+async function openFile() {
+  try {
+    [fileHandle] = await window.showOpenFilePicker({ types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }] });
+    const file = await fileHandle.getFile();
+    const parsed = JSON.parse(await file.text());
+    saveData = parsed.fields || {};
+    dynData = Object.assign({ accounts:[], realestate:[], vehicles:[], otherprop:[], debts:[], retirement:[], investments:[], businesses:[] }, parsed.dynamic || {});
+    startApp();
+    setTimeout(() => { loadFields(); renderAll(); updateProgress(); }, 80);
+  } catch(e) { if (e.name !== 'AbortError') wNotice('Could not open file. Make sure it\'s a valid workbook .json file.', 'warn'); }
+}
+
+async function writeSave() {
+  if (!fileHandle) return;
+  try {
+    const w = await fileHandle.createWritable();
+    await w.write(JSON.stringify({ fields: saveData, dynamic: dynData }, null, 2));
+    await w.close();
+    dirty = false; updateDot();
+  } catch(e) { console.error('Save failed', e); }
+}
+
+function manualSave() {
+  writeSave();
+  const lbl = document.getElementById('save-label');
+  lbl.textContent = 'Saved ✓';
+  setTimeout(() => lbl.textContent = 'Saved', 1500);
+}
+
+function scheduleSave() {
+  dirty = true; updateDot();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(writeSave, 1500);
+}
+
+function updateDot() {
+  const dot = document.getElementById('save-dot');
+  const lbl = document.getElementById('save-label');
+  if (dot) dot.classList.toggle('dirty', dirty);
+  if (lbl) lbl.textContent = dirty ? 'Unsaved…' : 'Saved';
+}
+
+function wNotice(msg, type) {
+  const n = document.getElementById('w-notice');
+  n.textContent = msg; n.className = 'w-notice show ' + type;
+}
+
+function startApp() {
+  document.getElementById('welcome-screen').classList.remove('active');
+  document.getElementById('app-screen').classList.add('active');
+  goSection('case'); updateProgress();
+}
+
+// ═══ FIELDS ═══
+function fc(el) {
+  const v = el.value.trim();
+  el.classList.toggle('has-val', v.length > 0);
+  saveData[el.id] = el.value;
+  scheduleSave(); updateProgress();
+}
+
+function loadFields() {
+  Object.keys(saveData).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = saveData[id]; el.classList.toggle('has-val', saveData[id].trim().length > 0); }
+  });
+}
+
+function goSection(name) {
+  if (name === 'missing') renderMissing();
+  document.querySelectorAll('.sec-panel').forEach(p => p.style.display = 'none');
+  document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('active'));
+  const p = document.getElementById('sec-' + name);
+  if (p) p.style.display = 'block';
+  const s = document.querySelector(`.sb-item[data-sec="${name}"]`);
+  if (s) s.classList.add('active');
+  document.getElementById('main-content').scrollTop = 0;
+}
+
+// ═══ DYNAMIC ITEMS ═══
+const SCHEMAS = {
+  accounts: {
+    label: 'Account',
+    fields: [
+      {key:'bank', label:'Bank / Institution', type:'text', placeholder:'e.g. Chase, Wells Fargo'},
+      {key:'acct_type', label:'Account Type', type:'select', opts:['Checking','Savings','Money Market','CD','Other']},
+      {key:'acct_last4', label:'Last 4 digits of account #', type:'text', placeholder:'XXXX'},
+      {key:'balance', label:'Current Balance', type:'text', placeholder:'$'},
+      {key:'dos_balance', label:'DoS Balance', type:'text', placeholder:'$', tooltip:'Balance for this account at the Date of Separation. Optional but useful for negotiation.'},
+      {key:'ownership', label:'Ownership', type:'select', opts:['Community property (during marriage)','My separate property','Spouse\'s separate property','Joint — separate (pre-marriage)']},
+      {key:'date_opened', label:'Date Opened (approx.)', type:'text', placeholder:'e.g. 2018 or Before marriage'},
+      {key:'notes', label:'Notes', type:'textarea', placeholder:'e.g. Joint account, primary household…', span:2}
+    ]
+  },
+  realestate: {
+    label: 'Property',
+    fields: [
+      {key:'address', label:'Property Address', type:'text', placeholder:'Full address', span:2},
+      {key:'prop_type', label:'Property Type', type:'select', opts:['Primary residence','Rental property','Vacation home','Land / vacant lot','Commercial','Other']},
+      {key:'ownership', label:'Ownership', type:'select', opts:['Community property','My separate property','Spouse\'s separate property','Mixed / partially separate']},
+      {key:'fmv', label:'Current Fair Market Value', type:'text', placeholder:'$'},
+      {key:'mortgage_bal', label:'Outstanding Mortgage Balance', type:'text', placeholder:'$'},
+      {key:'dos_mortgage_bal', label:'DoS Balance', type:'text', placeholder:'$', tooltip:'Balance for this account at the Date of Separation. Optional but useful for negotiation.'},
+      {key:'how_valued', label:'How value was estimated', type:'text', placeholder:'e.g. Zillow, tax assessment'},
+      {key:'acquired', label:'Date Acquired', type:'text', placeholder:'e.g. 2015 or Before marriage'},
+      {key:'notes', label:'Notes', type:'textarea', placeholder:'e.g. Lender name, attached deed…', span:2}
+    ]
+  },
+  vehicles: {
+    label: 'Vehicle',
+    fields: [
+      {key:'year', label:'Year', type:'text', placeholder:'e.g. 2019'},
+      {key:'make', label:'Make', type:'text', placeholder:'e.g. Toyota'},
+      {key:'model', label:'Model', type:'text', placeholder:'e.g. Camry'},
+      {key:'vin_last6', label:'Last 6 of VIN', type:'text', placeholder:'XXXXXX'},
+      {key:'fmv', label:'Fair Market Value (KBB)', type:'text', placeholder:'$'},
+      {key:'loan_bal', label:'Remaining Loan Balance', type:'text', placeholder:'$ or None'},
+      {key:'dos_loan_bal', label:'DoS Balance', type:'text', placeholder:'$', tooltip:'Balance for this account at the Date of Separation. Optional but useful for negotiation.'},
+      {key:'ownership', label:'Ownership', type:'select', opts:['Community property','My separate property','Spouse\'s separate property']},
+      {key:'notes', label:'Notes', type:'textarea', placeholder:'e.g. Lender, leased vs owned…', span:2}
+    ]
+  },
+  otherprop: {
+    label: 'Item',
+    fields: [
+      {key:'description', label:'Description', type:'text', placeholder:'e.g. Diamond ring, Artwork collection'},
+      {key:'category', label:'Category', type:'select', opts:['Jewelry','Art / collectibles','Electronics','Furniture / furnishings','Tools / equipment','Other']},
+      {key:'fmv', label:'Estimated Value', type:'text', placeholder:'$'},
+      {key:'ownership', label:'Ownership', type:'select', opts:['Community property','My separate property','Spouse\'s separate property']},
+      {key:'notes', label:'Notes', type:'textarea', placeholder:'', span:2}
+    ]
+  },
+  debts: {
+    label: 'Debt',
+    fields: [
+      {key:'creditor', label:'Creditor / Lender Name', type:'text', placeholder:'e.g. Bank of America, IRS, Sallie Mae'},
+      {key:'debt_type', label:'Debt Type', type:'select', opts:['Credit card','Personal loan','Student loan','Medical debt','Tax debt (filed return)','Tax debt (unfiled return)','Business loan','Legal judgment','Other']},
+      {key:'balance', label:'Current Balance Owed', type:'text', placeholder:'$'},
+      {key:'dos_balance', label:'DoS Balance', type:'text', placeholder:'$', tooltip:'Balance for this account at the Date of Separation. Optional but useful for negotiation.'},
+      {key:'monthly_payment', label:'Monthly Payment', type:'text', placeholder:'$'},
+      {key:'account_last4', label:'Last 4 of account #', type:'text', placeholder:'XXXX'},
+      {key:'whose_name', label:'In Whose Name?', type:'select', opts:['Mine only','Spouse only','Joint','Both — separate agreements']},
+      {key:'date_incurred', label:'Date Incurred / Opened', type:'text', placeholder:'e.g. 2020 or During marriage'},
+      {key:'community', label:'Community or Separate?', type:'select', opts:['Community debt','My separate debt','Spouse\'s separate debt','Disputed']},
+      {key:'notes', label:'Notes (required for tax debts)', type:'textarea', placeholder:'For unfiled returns: tax year, reason not filed, estimated amount owed…', span:2}
+    ]
+  },
+  retirement: {
+    label: 'Retirement Account',
+    fields: [
+      {key:'institution', label:'Institution', type:'text', placeholder:'e.g. Fidelity, Vanguard'},
+      {key:'acct_type', label:'Account Type', type:'select', opts:['401(k)','403(b)','IRA (Traditional)','Roth IRA','Pension','SIMPLE IRA','SEP-IRA','Other']},
+      {key:'acct_last4', label:'Last 4 of account #', type:'text', placeholder:'XXXX'},
+      {key:'current_value', label:'Current Value', type:'text', placeholder:'$'},
+      {key:'dos_current_value', label:'DoS Balance', type:'text', placeholder:'$', tooltip:'Balance for this account at the Date of Separation. Optional but useful for negotiation.'},
+      {key:'ownership', label:'Ownership', type:'select', opts:['Community property (contributions during marriage)','Partially separate (pre-marriage contributions)','My separate property (pre-marriage)']},
+      {key:'date_opened', label:'Date Opened / Enrolled', type:'text', placeholder:'e.g. 2010 or Before marriage'},
+      {key:'notes', label:'Notes', type:'textarea', placeholder:'e.g. QDRO may be needed…', span:2}
+    ]
+  },
+  investments: {
+    label: 'Investment Account',
+    fields: [
+      {key:'institution', label:'Institution / Platform', type:'text', placeholder:'e.g. Fidelity, Robinhood, Coinbase'},
+      {key:'acct_type', label:'Account Type', type:'select', opts:['Brokerage / taxable','Stocks','Bonds / Mutual funds','ETFs','Cryptocurrency','Stock options / RSUs','Other']},
+      {key:'acct_last4', label:'Last 4 of account #', type:'text', placeholder:'XXXX'},
+      {key:'current_value', label:'Current Value', type:'text', placeholder:'$'},
+      {key:'dos_current_value', label:'DoS Balance', type:'text', placeholder:'$', tooltip:'Balance for this account at the Date of Separation. Optional but useful for negotiation.'},
+      {key:'ownership', label:'Ownership', type:'select', opts:['Community property','My separate property','Spouse\'s separate property']},
+      {key:'notes', label:'Notes', type:'textarea', placeholder:'e.g. Mixed — some pre-marriage', span:2}
+    ]
+  },
+  businesses: {
+    label: 'Business',
+    fields: [
+      {key:'name', label:'Business Name', type:'text', placeholder:'Legal name'},
+      {key:'entity_type', label:'Entity Type', type:'select', opts:['Sole proprietorship','LLC','S-Corp','C-Corp','Partnership','Other']},
+      {key:'ownership_pct', label:'Your Ownership %', type:'text', placeholder:'e.g. 100%, 50%'},
+      {key:'est_value', label:'Estimated Value', type:'text', placeholder:'$'},
+      {key:'community', label:'Community or Separate?', type:'select', opts:['Community property','My separate property','Mixed — started before marriage','Spouse\'s separate property']},
+      {key:'date_started', label:'Date Started', type:'text', placeholder:'e.g. 2018 or Before marriage'},
+      {key:'notes', label:'Notes', type:'textarea', placeholder:'e.g. Revenue, active vs passive, co-owners…', span:2}
+    ]
+  }
+};
+
+function renderAll() {
+  Object.keys(SCHEMAS).forEach(type => renderList(type));
+}
+
+function renderList(type) {
+  const schema = SCHEMAS[type];
+  const listId = type + '-list';
+  const container = document.getElementById(listId);
+  if (!container) return;
+  container.innerHTML = '';
+  (dynData[type] || []).forEach((item, idx) => {
+    const div = document.createElement('div');
+    div.className = 'rep-item';
+    let rows = '';
+    let colsOpen = false;
+    schema.fields.forEach((f, fi) => {
+      const val = item[f.key] || '';
+      const hasVal = val.trim().length > 0 ? 'has-val' : '';
+      let input = '';
+      if (f.type === 'text') {
+        input = `<input type="text" class="${hasVal}" value="${esc(val)}" placeholder="${f.placeholder||''}" oninput="dfc('${type}',${idx},'${f.key}',this)">`;
+      } else if (f.type === 'select') {
+        const opts = f.opts.map(o => `<option ${o===val?'selected':''}>${esc(o)}</option>`).join('');
+        input = `<select class="${hasVal}" onchange="dfc('${type}',${idx},'${f.key}',this)"><option value="">Select…</option>${opts}</select>`;
+      } else if (f.type === 'textarea') {
+        input = `<textarea class="${hasVal}" placeholder="${f.placeholder||''}" oninput="dfc('${type}',${idx},'${f.key}',this)">${esc(val)}</textarea>`;
+      }
+      const titleAttr = f.tooltip ? ` title="${esc(f.tooltip)}"` : '';
+      const fieldHtml = `<div class="f"><label${titleAttr}>${f.label}</label>${input}</div>`;
+      if (f.span === 2) {
+        if (colsOpen) { rows += '</div>'; colsOpen = false; }
+        rows += `<div class="g1" style="margin-bottom:14px">${fieldHtml}</div>`;
+      } else {
+        // pair into g2
+        const nextF = schema.fields[fi+1];
+        if (!colsOpen) { rows += '<div class="g2">'; colsOpen = true; }
+        rows += fieldHtml;
+        if (!nextF || nextF.span === 2 || schema.fields.filter((f2,i2) => i2 > fi && !f2.span && i2 <= fi+1).length === 0) {
+          // close after pair or if last
+        }
+      }
+    });
+    if (colsOpen) rows += '</div>';
+    div.innerHTML = `<div class="rep-head"><span class="rep-title">${schema.label} #${idx+1}</span><button class="rm-btn" onclick="removeItem('${type}',${idx})">×</button></div>${rows}`;
+    container.appendChild(div);
+  });
+}
+
+function addItem(type) {
+  const empty = {};
+  SCHEMAS[type].fields.forEach(f => empty[f.key] = '');
+  dynData[type].push(empty);
+  renderList(type); scheduleSave(); updateProgress();
+}
+
+function removeItem(type, idx) {
+  dynData[type].splice(idx, 1);
+  renderList(type); scheduleSave(); updateProgress();
+}
+
+function dfc(type, idx, key, el) {
+  const v = el.value.trim();
+  el.classList.toggle('has-val', v.length > 0);
+  dynData[type][idx][key] = el.value;
+  scheduleSave(); updateProgress();
+}
+
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+
+// ═══ PROGRESS ═══
+const SEC_FIELDS = {
+  case: ['case_number','case_county','case_role','party_petitioner','party_respondent'],
+  personal: ['my_name','my_address','emp_name','tax_filing_status'],
+  income: ['inc_gross_monthly','inc_net_monthly','inc_last12','inc_last_month'],
+  expenses: ['exp_housing','exp_groceries','exp_car_payment'],
+  accounts: [],
+  property: [],
+  debts: [],
+  retirement: [],
+  taxes: ['tax1_year','tax1_status','tax2_year','tax2_status'],
+  service: ['svc_method','svc_server_name','spouse_address'],
+  other: ['date_separation','post_sep_opps']
+};
+
+const DYN_FOR_SEC = {
+  accounts: ['accounts'],
+  property: ['realestate','vehicles','otherprop'],
+  debts: ['debts'],
+  retirement: ['retirement','investments']
+};
+
+function calcPct(secId) {
+  const staticFields = SEC_FIELDS[secId] || [];
+  let filled = 0, total = staticFields.length;
+  staticFields.forEach(id => { if ((saveData[id]||'').trim().length > 0) filled++; });
+  const dynTypes = DYN_FOR_SEC[secId] || [];
+  dynTypes.forEach(t => {
+    const items = dynData[t] || [];
+    const reqFields = SCHEMAS[t].fields.filter(f => f.key !== 'notes');
+    items.forEach(item => {
+      reqFields.forEach(f => {
+        total++;
+        if ((item[f.key]||'').trim().length > 0) filled++;
+      });
+    });
+  });
+  return total === 0 ? 0 : Math.round((filled / total) * 100);
+}
+
+function ringsvg(pct) {
+  const r = 9, circ = 2 * Math.PI * r;
+  const offset = circ * (1 - pct / 100);
+  const color = pct === 100 ? 'var(--green)' : pct > 0 ? 'var(--warn)' : 'var(--muted2)';
+  return `<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="${r}" fill="none" stroke="var(--border)" stroke-width="2.5"/><circle cx="12" cy="12" r="${r}" fill="none" stroke="${color}" stroke-width="2.5" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" stroke-linecap="round" transform="rotate(-90 12 12)"/></svg>`;
+}
+
+function updateProgress() {
+  const secs = ['case','personal','income','expenses','accounts','property','debts','retirement','taxes','service','other'];
+  const labels = {case:'Case Info',personal:'Personal',income:'Income',expenses:'Expenses',accounts:'Accounts',property:'Property',debts:'Debts',retirement:'Retirement',taxes:'Tax Returns',service:'Service',other:'Other'};
+  let total = 0;
+  secs.forEach(s => {
+    const p = calcPct(s);
+    total += p;
+    const bar = document.getElementById('sp-' + s);
+    const lbl = document.getElementById('sl-' + s);
+    const sbp = document.getElementById('pct-' + s);
+    const sbi = document.querySelector(`.sb-item[data-sec="${s}"]`);
+    if (bar) bar.style.width = p + '%';
+    if (lbl) lbl.textContent = p + '%';
+    if (sbp) { sbp.innerHTML = ringsvg(p); sbp.title = p + '%'; }
+    if (sbi) { sbi.classList.remove('sec-done','sec-partial'); if (p===100) sbi.classList.add('sec-done'); else if (p>0) sbi.classList.add('sec-partial'); }
+  });
+  const ovr = Math.round(total / secs.length);
+  const ob = document.getElementById('ovr-bar'); if (ob) ob.style.width = ovr + '%';
+  const op = document.getElementById('ovr-pct'); if (op) op.textContent = ovr + '%';
+  const chips = document.getElementById('ovr-chips');
+  if (chips) chips.innerHTML = secs.map(s => { const p = calcPct(s); const c = p===100?'done':p>0?'partial':''; return `<span class="chip ${c}" onclick="goSection('${s}')">${labels[s]}</span>`; }).join('') + `<span class="chip" style="border:none;background:none;color:var(--accent);text-decoration:underline;cursor:pointer" onclick="goSection('missing')">What's missing?</span>`;
+}
+
+// ═══ WHAT'S MISSING ═══
+function renderMissing() {
+  const sectionLabels = {case:'Case Info',personal:'Personal Info',income:'Income',expenses:'Monthly Expenses',accounts:'Bank Accounts',property:'Property & Assets',debts:'Debts & Loans',retirement:'Retirement & Investments',taxes:'Tax Returns',service:'Service Details',other:'Other & Notes'};
+
+  // Build reverse lookup: dynamic type → section name
+  const dynTypeToSec = {};
+  Object.keys(DYN_FOR_SEC).forEach(sec => {
+    DYN_FOR_SEC[sec].forEach(t => { dynTypeToSec[t] = sec; });
+  });
+
+  const missing = [];
+
+  // Check all static fields across all sections
+  Object.keys(SEC_FIELDS).forEach(sec => {
+    SEC_FIELDS[sec].forEach(id => {
+      if (/notes/i.test(id)) return;
+      if ((saveData[id]||'').trim().length > 0) return;
+      // Get label from DOM
+      const el = document.getElementById(id);
+      const labelEl = el ? el.closest('.f')?.querySelector('label') : null;
+      const label = labelEl ? labelEl.textContent.replace(/\s*\*\s*$/, '').trim() : id;
+      missing.push({ sec, secLabel: sectionLabels[sec], label, fieldId: id });
+    });
+  });
+
+  // Check all dynamic item fields
+  Object.keys(DYN_FOR_SEC).forEach(sec => {
+    DYN_FOR_SEC[sec].forEach(type => {
+      const schema = SCHEMAS[type];
+      const items = dynData[type] || [];
+      items.forEach((item, i) => {
+        schema.fields.forEach(f => {
+          if (/notes/i.test(f.key) || /notes/i.test(f.label)) return;
+          if ((item[f.key]||'').trim().length > 0) return;
+          missing.push({ sec, secLabel: sectionLabels[sec], label: `${schema.label} #${i+1} — ${f.label}`, fieldId: null });
+        });
+      });
+    });
+  });
+
+  const container = document.getElementById('missing-content');
+  if (!missing.length) {
+    container.innerHTML = `<div class="card" style="text-align:center;padding:40px 20px">
+      <div style="font-size:32px;margin-bottom:12px">🎉</div>
+      <div style="font-family:'Lora',serif;font-size:20px;margin-bottom:8px">All fields are filled in!</div>
+      <div style="color:var(--muted);font-size:14px">Your workbook is complete. Use Print View to review the final output.</div>
+    </div>`;
+    return;
+  }
+
+  let html = `<div class="missing-count">${missing.length} field${missing.length===1?'':'s'} still need${missing.length===1?'s':''} to be filled in</div>`;
+  html += `<div class="card" style="padding:0;overflow:hidden"><table class="missing-table">`;
+  html += `<thead><tr><th>Section</th><th>Field</th></tr></thead><tbody>`;
+  missing.forEach(m => {
+    html += `<tr class="missing-row" onclick="goSection('${m.sec}')"><td class="m-sec">${esc(m.secLabel)}</td><td class="m-field">${esc(m.label)}</td></tr>`;
+  });
+  html += `</tbody></table></div>`;
+
+  container.innerHTML = html;
+}
+
+// ═══ PRINT VIEW ═══
+function openPrintView() {
+  buildPrint();
+  document.getElementById('print-view').classList.add('open');
+}
+function closePrintView() {
+  document.getElementById('print-view').classList.remove('open');
+}
+
+function fv(id) { return (saveData[id]||'').trim() || 'OUTSTANDING'; }
+function pvRow(label, val) {
+  const v = (val||'').trim()||'OUTSTANDING';
+  return `<div class="pv-row"><span class="pv-label">${label}</span><span class="pv-val ${v==='OUTSTANDING'?'empty':''}">${esc(v)}</span></div>`;
+}
+function pvBlock(title, rows) {
+  return `<div class="pv-item-block"><div class="pv-item-title">${title}</div>${rows}</div>`;
+}
+function pvItemRow(label, val) {
+  const v = (val||'').trim()||'OUTSTANDING';
+  return `<div class="pv-row"><span class="pv-label">${label}</span><span class="pv-val ${v==='OUTSTANDING'?'empty':''}">${esc(v)}</span></div>`;
+}
+function dynBlocks(type, fieldDefs) {
+  const arr = dynData[type] || [];
+  if (!arr.length) return `<p style="font-size:13px;color:var(--muted2);font-style:italic;padding:4px 0">No entries.</p>`;
+  return arr.map((item, i) => {
+    const rows = fieldDefs.map(({key,label}) => pvItemRow(label, item[key]||'')).join('');
+    return pvBlock(`${SCHEMAS[type].label} #${i+1}`, rows);
+  }).join('');
+}
+
+function sumField(type, key) {
+  const arr = dynData[type] || [];
+  let total = 0; let hasNum = false;
+  arr.forEach(item => { const v = parseFloat((item[key]||'').replace(/[$,]/g,'')); if (!isNaN(v)) { total += v; hasNum = true; } });
+  if (!hasNum && !arr.length) return '— (none entered)';
+  if (!hasNum) return '— (values not numeric)';
+  return '$' + total.toLocaleString();
+}
+
+function reNetVal() {
+  let net = 0; let has = false;
+  (dynData.realestate||[]).forEach(r => {
+    const f = parseFloat((r.fmv||'').replace(/[$,]/g,'')); const m = parseFloat((r.mortgage_bal||'').replace(/[$,]/g,''));
+    if (!isNaN(f)) { net += f; has = true; } if (!isNaN(m)) net -= m;
+  });
+  return has ? '$' + net.toLocaleString() + ' (est.)' : '— (none entered)';
+}
+function vehNetVal() {
+  let net = 0; let has = false;
+  (dynData.vehicles||[]).forEach(v => {
+    const f = parseFloat((v.fmv||'').replace(/[$,]/g,'')); const l = parseFloat((v.loan_bal||'').replace(/[$,]/g,''));
+    if (!isNaN(f)) { net += f; has = true; } if (!isNaN(l)) net -= l;
+  });
+  return has ? '$' + net.toLocaleString() + ' (est.)' : '— (none entered)';
+}
+
+function buildPrint() {
+  const today = new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  const pet = fv('party_petitioner')||'_______________';
+  const res = fv('party_respondent')||'_______________';
+  const caseNo = fv('case_number');
+  const county = fv('case_county');
+  const tax1Unfiled = fv('tax1_status').toLowerCase().includes('not filed');
+  const tax2Unfiled = fv('tax2_status').toLowerCase().includes('not filed');
+
+  // Calculate overall completion percentage
+  const secs = ['case','personal','income','expenses','accounts','property','debts','retirement','taxes','service','other'];
+  let total = 0;
+  secs.forEach(s => { total += calcPct(s); });
+  const overallPct = Math.round(total / secs.length);
+
+  let html = `<div style="text-align:center;margin-bottom:32px;padding-bottom:20px;border-bottom:2px solid var(--border)">
+    <div style="font-family:'Lora',serif;font-size:24px;margin-bottom:6px">California Divorce Disclosure Workbook</div>
+    <div style="color:var(--muted);font-size:13px">Prepared for attorney review &nbsp;·&nbsp; Generated ${today}</div>
+    <div style="margin-top:10px;font-size:13px"><strong>${esc(pet)}</strong> v. <strong>${esc(res)}</strong></div>
+    <div style="font-size:12px;color:var(--muted);margin-top:2px">Case No. ${esc(caseNo)} &nbsp;·&nbsp; ${esc(county)} County &nbsp;·&nbsp; Role: ${esc(fv('case_role'))}</div>
+    ${(tax1Unfiled||tax2Unfiled) ? `<div class="pv-note" style="display:inline-block;margin-top:10px">⚠ One or more tax returns flagged as unfiled — see Tax Returns and Debts sections</div>` : ''}
+  </div>`;
+
+  // ── Outstanding Information ──
+  const outstanding = [];
+  function chkStatic(form, section, label, id) {
+    if (/notes/i.test(label) || /notes/i.test(id)) return;
+    const v = (saveData[id]||'').trim();
+    if (!v) outstanding.push({form, section, label});
+  }
+  function chkDyn(form, section, type, fieldDefs) {
+    const arr = dynData[type] || [];
+    arr.forEach((item, i) => {
+      const itemLabel = `${SCHEMAS[type].label} #${i+1}`;
+      fieldDefs.forEach(({key, label}) => {
+        if (/notes/i.test(label) || /notes/i.test(key)) return;
+        const v = (item[key]||'').trim();
+        if (!v) outstanding.push({form, section: section + ' — ' + itemLabel, label});
+      });
+    });
+  }
+
+  // FL-140
+  chkStatic('FL-140','Case Identification','Case Number','case_number');
+  chkStatic('FL-140','Case Identification','County','case_county');
+  chkStatic('FL-140','Case Identification','Petitioner','party_petitioner');
+  chkStatic('FL-140','Case Identification','Respondent','party_respondent');
+  chkStatic('FL-140','Case Identification','Your Role','case_role');
+  chkStatic('FL-140','Case Identification','Disclosure Type','case_disc_type');
+  chkStatic('FL-140','Your Attorney','Name','atty_name');
+  chkStatic('FL-140','Your Attorney','State Bar #','atty_bar');
+  chkStatic('FL-140','Your Attorney','Phone','atty_phone');
+  chkStatic('FL-140','Your Attorney','Email','atty_email');
+  chkStatic('FL-140','Your Attorney','Address','atty_addr');
+  chkStatic('FL-140','Post-Separation Investment Opportunities','Date of Separation','date_separation');
+  chkStatic('FL-140','Post-Separation Investment Opportunities','Post-Separation Opportunities','post_sep_opps');
+
+  // FL-141
+  chkStatic('FL-141','Preliminary Service Details','Date Served','svc_date');
+  chkStatic('FL-141','Preliminary Service Details','Method of Service','svc_method');
+  chkStatic('FL-141','Preliminary Service Details','Server Name (not you)','svc_server_name');
+  chkStatic('FL-141','Preliminary Service Details','Server\'s Address','svc_server_addr');
+  chkStatic('FL-141','Preliminary Service Details','Documents Sent To','svc_sent_to');
+  chkStatic('FL-141','Spouse Contact','Spouse\'s Address','spouse_address');
+  chkStatic('FL-141','Spouse Contact','Spouse\'s Attorney','spouse_atty');
+  chkStatic('FL-141','Final Disclosure','Status','final_disc_status');
+
+  // FL-142 (dynamic)
+  const fl142Dyn = [
+    ['Real Estate','realestate',[{key:'address',label:'Address'},{key:'prop_type',label:'Type'},{key:'fmv',label:'Fair Market Value'},{key:'mortgage_bal',label:'Mortgage Balance'},{key:'dos_mortgage_bal',label:'DoS Balance'},{key:'ownership',label:'Ownership'},{key:'acquired',label:'Date Acquired'},{key:'how_valued',label:'How Valued'}]],
+    ['Vehicles','vehicles',[{key:'year',label:'Year'},{key:'make',label:'Make'},{key:'model',label:'Model'},{key:'vin_last6',label:'Last 6 VIN'},{key:'fmv',label:'Fair Market Value'},{key:'loan_bal',label:'Loan Balance'},{key:'dos_loan_bal',label:'DoS Balance'},{key:'ownership',label:'Ownership'}]],
+    ['Bank Accounts','accounts',[{key:'bank',label:'Bank'},{key:'acct_type',label:'Type'},{key:'acct_last4',label:'Last 4 digits'},{key:'balance',label:'Balance'},{key:'dos_balance',label:'DoS Balance'},{key:'ownership',label:'Ownership'},{key:'date_opened',label:'Date Opened'}]],
+    ['Retirement Accounts','retirement',[{key:'institution',label:'Institution'},{key:'acct_type',label:'Type'},{key:'acct_last4',label:'Last 4 digits'},{key:'current_value',label:'Current Value'},{key:'dos_current_value',label:'DoS Balance'},{key:'ownership',label:'Ownership'},{key:'date_opened',label:'Date Opened'}]],
+    ['Investment Accounts','investments',[{key:'institution',label:'Institution'},{key:'acct_type',label:'Type'},{key:'acct_last4',label:'Last 4 digits'},{key:'current_value',label:'Current Value'},{key:'dos_current_value',label:'DoS Balance'},{key:'ownership',label:'Ownership'}]],
+    ['Other Personal Property','otherprop',[{key:'description',label:'Description'},{key:'category',label:'Category'},{key:'fmv',label:'Estimated Value'},{key:'ownership',label:'Ownership'}]],
+    ['Business Interests','businesses',[{key:'name',label:'Business Name'},{key:'entity_type',label:'Entity Type'},{key:'ownership_pct',label:'Your Ownership %'},{key:'est_value',label:'Estimated Value'},{key:'community',label:'Community or Separate'},{key:'date_started',label:'Date Started'}]],
+    ['Debts & Obligations','debts',[{key:'creditor',label:'Creditor'},{key:'debt_type',label:'Type'},{key:'balance',label:'Balance Owed'},{key:'dos_balance',label:'DoS Balance'},{key:'monthly_payment',label:'Monthly Payment'},{key:'account_last4',label:'Account # last 4'},{key:'whose_name',label:'In Whose Name'},{key:'date_incurred',label:'Date Incurred'},{key:'community',label:'Community or Separate'}]]
+  ];
+  fl142Dyn.forEach(([section, type, fields]) => chkDyn('FL-142', section, type, fields));
+  chkStatic('FL-142','Community Property Notes','Additional valuation notes','community_prop_notes');
+
+  // FL-150
+  chkStatic('FL-150','Party & Employment Info','Full Name','my_name');
+  chkStatic('FL-150','Party & Employment Info','Address','my_address');
+  chkStatic('FL-150','Party & Employment Info','City','my_city');
+  chkStatic('FL-150','Party & Employment Info','State','my_state');
+  chkStatic('FL-150','Party & Employment Info','ZIP','my_zip');
+  chkStatic('FL-150','Party & Employment Info','Phone','my_phone');
+  chkStatic('FL-150','Party & Employment Info','Email','my_email');
+  chkStatic('FL-150','Party & Employment Info','Employer','emp_name');
+  chkStatic('FL-150','Party & Employment Info','Job Title','emp_title');
+  chkStatic('FL-150','Party & Employment Info','Employer Address','emp_address');
+  chkStatic('FL-150','Party & Employment Info','Employment Start Date','emp_start');
+  chkStatic('FL-150','Party & Employment Info','Tax Filing Status','tax_filing_status');
+  chkStatic('FL-150','Party & Employment Info','Estimated Spouse Gross Monthly Income','spouse_est_income');
+  chkStatic('FL-150','Income','Gross Monthly Salary / Wages','inc_gross_monthly');
+  chkStatic('FL-150','Income','Net Monthly Take-Home','inc_net_monthly');
+  chkStatic('FL-150','Income','Gross Income — Last 12 Months','inc_last12');
+  chkStatic('FL-150','Income','Gross Income — Last Month','inc_last_month');
+  chkStatic('FL-150','Payroll Deductions','Health Insurance (from paycheck)','ded_health');
+  chkStatic('FL-150','Payroll Deductions','401(k) / Retirement Contribution','ded_retirement');
+  chkStatic('FL-150','Monthly Expenses','Rent / Mortgage','exp_housing');
+  chkStatic('FL-150','Monthly Expenses','Groceries','exp_groceries');
+  chkStatic('FL-150','Monthly Expenses','Car Payment(s)','exp_car_payment');
+  chkStatic('FL-150','Monthly Expenses','Car Insurance','exp_car_ins');
+  chkStatic('FL-150','Monthly Expenses','Gas','exp_gas');
+  chkStatic('FL-150','Monthly Expenses','Phone','exp_phone');
+
+  // ATTACHMENTS
+  chkStatic('ATTACHMENTS','Tax Return — Most Recent Year','Tax Year','tax1_year');
+  chkStatic('ATTACHMENTS','Tax Return — Most Recent Year','Status','tax1_status');
+  chkStatic('ATTACHMENTS','Tax Return — Most Recent Year','Filing Type','tax1_filing_type');
+  chkStatic('ATTACHMENTS','Tax Return — Most Recent Year','Where is Copy','tax1_location');
+  chkStatic('ATTACHMENTS','Tax Return — Prior Year','Tax Year','tax2_year');
+  chkStatic('ATTACHMENTS','Tax Return — Prior Year','Status','tax2_status');
+  chkStatic('ATTACHMENTS','Tax Return — Prior Year','Filing Type','tax2_filing_type');
+  chkStatic('ATTACHMENTS','Tax Return — Prior Year','Where is Copy','tax2_location');
+
+  if (outstanding.length) {
+    html += `<div class="pv-form-block" data-form-name="OUTSTANDING">
+      <div class="pv-form-header"><div class="pv-form-num">OUTSTANDING<div class="pv-form-desc" style="margin-top:4px">${overallPct}% Complete</div></div><div><div class="pv-form-title">Outstanding Information</div><div class="pv-form-desc">${outstanding.length} field${outstanding.length===1?'':'s'} still need${outstanding.length===1?'s':''} to be provided.</div></div></div>
+      <div class="pv-section" style="padding:16px 24px">
+        <table style="width:100%;border-collapse:collapse;font-size:12px">
+          <thead><tr style="text-align:left;border-bottom:2px solid #ccc">
+            <th style="padding:6px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#888">Form</th>
+            <th style="padding:6px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#888">Section</th>
+            <th style="padding:6px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#888">Field</th>
+          </tr></thead>
+          <tbody>${outstanding.map(o =>
+            `<tr style="border-bottom:1px solid #e5e5e5"><td style="padding:5px 10px;font-weight:600">${esc(o.form)}</td><td style="padding:5px 10px">${esc(o.section)}</td><td style="padding:5px 10px">${esc(o.label)}</td></tr>`
+          ).join('')}</tbody>
+        </table>
+      </div>
+    </div>`;
+  }
+
+  // FL-140
+  html += `<div class="pv-form-block" data-form-name="FL-140">
+    <div class="pv-form-header"><div class="pv-form-num">FL-140</div><div><div class="pv-form-title">Declaration of Disclosure</div><div class="pv-form-desc">Cover sheet for disclosure package. NOT filed with court — served on spouse.</div></div></div>
+    <div class="pv-section"><div class="pv-section-title">Case Identification</div>
+      ${pvRow('Case Number', fv('case_number'))}${pvRow('County', fv('case_county'))}${pvRow('Petitioner', fv('party_petitioner'))}${pvRow('Respondent', fv('party_respondent'))}${pvRow('Your Role', fv('case_role'))}${pvRow('Disclosure Type', fv('case_disc_type'))}
+    </div>
+    <div class="pv-section"><div class="pv-section-title">Your Attorney (if represented)</div>
+      ${pvRow('Name', fv('atty_name'))}${pvRow('State Bar #', fv('atty_bar'))}${pvRow('Phone', fv('atty_phone'))}${pvRow('Email', fv('atty_email'))}${pvRow('Address', fv('atty_addr'))}
+    </div>
+    <div class="pv-section"><div class="pv-section-title">Required Attachments</div>
+      <div style="font-size:13px;line-height:2.2;color:var(--muted)">
+        ☐ &nbsp;FL-150 Income &amp; Expense Declaration<br>
+        ☐ &nbsp;FL-142 Schedule of Assets &amp; Debts<br>
+        ☐ &nbsp;Tax Return: ${esc(fv('tax1_year'))} — ${esc(fv('tax1_status'))}<br>
+        ☐ &nbsp;Tax Return: ${esc(fv('tax2_year'))} — ${esc(fv('tax2_status'))}<br>
+        ☐ &nbsp;Statement re: community property valuations<br>
+        ☐ &nbsp;Statement re: community obligations
+      </div>
+    </div>
+    <div class="pv-section"><div class="pv-section-title">Post-Separation Investment Opportunities (required)</div>
+      ${pvRow('Date of Separation', fv('date_separation'))}${pvRow('Post-Separation Opportunities', fv('post_sep_opps'))}
+    </div>
+  </div>`;
+
+  // FL-141
+  html += `<div class="pv-form-block" data-form-name="FL-141">
+    <div class="pv-form-header"><div class="pv-form-num">FL-141</div><div><div class="pv-form-title">Declaration Re: Service of Disclosure</div><div class="pv-form-desc">FILED with the court. Confirms documents were served on spouse.</div></div></div>
+    <div class="pv-section"><div class="pv-section-title">Case &amp; Party</div>
+      ${pvRow('Case Number', fv('case_number'))}${pvRow('County', fv('case_county'))}${pvRow('Petitioner', fv('party_petitioner'))}${pvRow('Respondent', fv('party_respondent'))}${pvRow('Your Role', fv('case_role'))}
+    </div>
+    <div class="pv-section"><div class="pv-section-title">Preliminary Service Details</div>
+      ${pvRow('Date Served', fv('svc_date'))}${pvRow('Method of Service', fv('svc_method'))}${pvRow('Server Name (not you)', fv('svc_server_name'))}${pvRow('Server\'s Address', fv('svc_server_addr'))}${pvRow('Documents Sent To', fv('svc_sent_to'))}
+    </div>
+    <div class="pv-section"><div class="pv-section-title">Spouse Contact</div>
+      ${pvRow('Spouse\'s Address', fv('spouse_address'))}${pvRow('Spouse\'s Attorney', fv('spouse_atty'))}
+    </div>
+    <div class="pv-section"><div class="pv-section-title">Final Disclosure</div>
+      ${pvRow('Status', fv('final_disc_status'))}${pvRow('Notes', fv('svc_notes'))}
+    </div>
+  </div>`;
+
+  // FL-142
+  html += `<div class="pv-form-block" data-form-name="FL-142">
+    <div class="pv-form-header"><div class="pv-form-num">FL-142</div><div><div class="pv-form-title">Schedule of Assets &amp; Debts</div><div class="pv-form-desc">Complete list of all assets and debts. NOT filed with court — served on spouse with supporting documents.</div></div></div>
+    <div class="pv-section"><div class="pv-section-title">Real Estate</div>
+      ${dynBlocks('realestate',[{key:'address',label:'Address'},{key:'prop_type',label:'Type'},{key:'fmv',label:'Fair Market Value'},{key:'mortgage_bal',label:'Mortgage Balance'},{key:'dos_mortgage_bal',label:'DoS Balance'},{key:'ownership',label:'Ownership'},{key:'acquired',label:'Date Acquired'},{key:'how_valued',label:'How Valued'},{key:'notes',label:'Notes'}])}
+    </div>
+    <div class="pv-section"><div class="pv-section-title">Vehicles</div>
+      ${dynBlocks('vehicles',[{key:'year',label:'Year'},{key:'make',label:'Make'},{key:'model',label:'Model'},{key:'vin_last6',label:'Last 6 VIN'},{key:'fmv',label:'Fair Market Value'},{key:'loan_bal',label:'Loan Balance'},{key:'dos_loan_bal',label:'DoS Balance'},{key:'ownership',label:'Ownership'},{key:'notes',label:'Notes'}])}
+    </div>
+    <div class="pv-section"><div class="pv-section-title">Bank Accounts</div>
+      ${dynBlocks('accounts',[{key:'bank',label:'Bank'},{key:'acct_type',label:'Type'},{key:'acct_last4',label:'Last 4 digits'},{key:'balance',label:'Balance'},{key:'dos_balance',label:'DoS Balance'},{key:'ownership',label:'Ownership'},{key:'date_opened',label:'Date Opened'},{key:'notes',label:'Notes'}])}
+    </div>
+    <div class="pv-section"><div class="pv-section-title">Retirement Accounts</div>
+      ${dynBlocks('retirement',[{key:'institution',label:'Institution'},{key:'acct_type',label:'Type'},{key:'acct_last4',label:'Last 4 digits'},{key:'current_value',label:'Current Value'},{key:'dos_current_value',label:'DoS Balance'},{key:'ownership',label:'Ownership'},{key:'date_opened',label:'Date Opened'},{key:'notes',label:'Notes'}])}
+    </div>
+    <div class="pv-section"><div class="pv-section-title">Investment &amp; Brokerage Accounts</div>
+      ${dynBlocks('investments',[{key:'institution',label:'Institution'},{key:'acct_type',label:'Type'},{key:'acct_last4',label:'Last 4 digits'},{key:'current_value',label:'Current Value'},{key:'dos_current_value',label:'DoS Balance'},{key:'ownership',label:'Ownership'},{key:'notes',label:'Notes'}])}
+    </div>
+    <div class="pv-section"><div class="pv-section-title">Other Personal Property</div>
+      ${dynBlocks('otherprop',[{key:'description',label:'Description'},{key:'category',label:'Category'},{key:'fmv',label:'Estimated Value'},{key:'ownership',label:'Ownership'},{key:'notes',label:'Notes'}])}
+    </div>
+    <div class="pv-section"><div class="pv-section-title">Business Interests</div>
+      ${dynBlocks('businesses',[{key:'name',label:'Business Name'},{key:'entity_type',label:'Entity Type'},{key:'ownership_pct',label:'Your Ownership %'},{key:'est_value',label:'Estimated Value'},{key:'community',label:'Community or Separate'},{key:'date_started',label:'Date Started'},{key:'notes',label:'Notes'}])}
+    </div>
+    <div class="pv-section"><div class="pv-section-title">Debts &amp; Obligations</div>
+      ${dynBlocks('debts',[{key:'creditor',label:'Creditor'},{key:'debt_type',label:'Type'},{key:'balance',label:'Balance Owed'},{key:'dos_balance',label:'DoS Balance'},{key:'monthly_payment',label:'Monthly Payment'},{key:'account_last4',label:'Account # last 4'},{key:'whose_name',label:'In Whose Name'},{key:'date_incurred',label:'Date Incurred'},{key:'community',label:'Community or Separate'},{key:'notes',label:'Notes'}])}
+    </div>
+    <div class="pv-section"><div class="pv-section-title">Community Property Notes</div>
+      ${pvRow('Additional valuation notes', fv('community_prop_notes'))}
+    </div>
+  </div>`;
+
+  // FL-150
+  html += `<div class="pv-form-block" data-form-name="FL-150">
+    <div class="pv-form-header"><div class="pv-form-num">FL-150</div><div><div class="pv-form-title">Income &amp; Expense Declaration</div><div class="pv-form-desc">FILED with the court. Income, deductions, assets, and monthly expenses (pages 1–3).</div></div></div>
+    <div class="pv-section"><div class="pv-section-title">Page 1 — Party &amp; Employment Info</div>
+      ${pvRow('Full Name', fv('my_name'))}${pvRow('Address', fv('my_address'))}${pvRow('City', fv('my_city'))}${pvRow('State', fv('my_state'))}${pvRow('ZIP', fv('my_zip'))}${pvRow('Phone', fv('my_phone'))}${pvRow('Email', fv('my_email'))}${pvRow('Employer', fv('emp_name'))}${pvRow('Job Title', fv('emp_title'))}${pvRow('Employer Address', fv('emp_address'))}${pvRow('Employment Start Date', fv('emp_start'))}${pvRow('Tax Filing Status', fv('tax_filing_status'))}${pvRow('Estimated Spouse Gross Monthly Income', fv('spouse_est_income'))}
+    </div>
+    <div class="pv-section"><div class="pv-section-title">Page 2 — Income</div>
+      ${pvRow('Gross Monthly Salary / Wages', fv('inc_gross_monthly'))}${pvRow('Net Monthly Take-Home', fv('inc_net_monthly'))}${pvRow('Gross Income — Last 12 Months', fv('inc_last12'))}${pvRow('Gross Income — Last Month', fv('inc_last_month'))}${pvRow('Overtime (monthly avg)', fv('inc_overtime'))}${pvRow('Bonuses / Commissions (monthly avg)', fv('inc_bonus'))}${pvRow('Self-Employment Business', fv('se_biz_name'))}${pvRow('Self-Employment Gross Monthly', fv('se_gross'))}${pvRow('Self-Employment Expenses', fv('se_expenses'))}${pvRow('Self-Employment Net Monthly', fv('se_net'))}${pvRow('Monthly Dividends', fv('inc_dividends'))}${pvRow('Monthly Interest', fv('inc_interest'))}${pvRow('Capital Gains (monthly avg)', fv('inc_cap_gains'))}${pvRow('Other Investment Income', fv('inc_invest_other'))}${pvRow('Support Received', fv('inc_support_recv'))}${pvRow('Benefits', fv('inc_benefits'))}${pvRow('Other Income', fv('inc_other_desc'))}
+    </div>
+    <div class="pv-section"><div class="pv-section-title">Page 2 — Payroll Deductions</div>
+      ${pvRow('Health Insurance (from paycheck)', fv('ded_health'))}${pvRow('401(k) / Retirement Contribution', fv('ded_retirement'))}${pvRow('Union Dues', fv('ded_union'))}${pvRow('Other Deductions', fv('ded_other'))}
+    </div>
+    <div class="pv-section"><div class="pv-section-title">Page 2 — Net Asset Value Summary (excl. retirement)</div>
+      <div style="font-size:12px;color:var(--muted);font-style:italic;margin-bottom:10px">Calculated from entries above. Net = FMV minus outstanding loans/mortgage.</div>
+      ${pvRow('Bank Accounts (total balance)', sumField('accounts','balance'))}${pvRow('Real Estate (net FMV − mortgage)', reNetVal())}${pvRow('Vehicles (net FMV − loan)', vehNetVal())}${pvRow('Investment Accounts (total)', sumField('investments','current_value'))}
+    </div>
+    <div class="pv-section"><div class="pv-section-title">Page 3 — Monthly Expenses (estimated)</div>
+      ${pvRow('Rent / Mortgage', fv('exp_housing'))}${pvRow('Property Taxes', fv('exp_prop_tax'))}${pvRow('Home / Renter Insurance', fv('exp_home_ins'))}${pvRow('HOA Fees', fv('exp_hoa'))}${pvRow('Electricity &amp; Gas', fv('exp_util_elec'))}${pvRow('Water &amp; Garbage', fv('exp_util_water'))}${pvRow('Phone', fv('exp_phone'))}${pvRow('Internet / Cable', fv('exp_internet'))}${pvRow('Other Utilities', fv('exp_util_other'))}${pvRow('Groceries', fv('exp_groceries'))}${pvRow('Dining Out', fv('exp_dining'))}${pvRow('Household Supplies', fv('exp_household'))}${pvRow('Car Payment(s)', fv('exp_car_payment'))}${pvRow('Car Insurance', fv('exp_car_ins'))}${pvRow('Gas', fv('exp_gas'))}${pvRow('Parking / Transit', fv('exp_transit'))}${pvRow('Health Insurance (out-of-pocket)', fv('exp_health_ins'))}${pvRow('Dental / Vision', fv('exp_dental'))}${pvRow('Medical / Prescriptions', fv('exp_medical'))}${pvRow('Therapy / Mental Health', fv('exp_therapy'))}${pvRow('Childcare / Daycare', fv('exp_childcare'))}${pvRow('Education / Tuition', fv('exp_education'))}${pvRow('Children\'s Activities', fv('exp_child_act'))}${pvRow('Child Health / Clothing', fv('exp_child_health'))}${pvRow('Life Insurance', fv('exp_life_ins'))}${pvRow('Pet Care', fv('exp_pets'))}${pvRow('Entertainment / Subscriptions', fv('exp_entertainment'))}${pvRow('Other Expenses', fv('exp_other'))}
+    </div>
+  </div>`;
+
+  // Tax returns
+  html += `<div class="pv-form-block" data-form-name="ATTACHMENTS">
+    <div class="pv-form-header"><div class="pv-form-num">ATTACHMENTS</div><div><div class="pv-form-title">Tax Returns &amp; General Notes</div><div class="pv-form-desc">For attorney reference.</div></div></div>
+    <div class="pv-section"><div class="pv-section-title">Tax Return — Most Recent Year</div>
+      ${pvRow('Tax Year', fv('tax1_year'))}${pvRow('Status', fv('tax1_status'))}${pvRow('Filing Type', fv('tax1_filing_type'))}${pvRow('Where is Copy', fv('tax1_location'))}${pvRow('Notes', fv('tax1_notes'))}
+    </div>
+    <div class="pv-section"><div class="pv-section-title">Tax Return — Prior Year</div>
+      ${pvRow('Tax Year', fv('tax2_year'))}${pvRow('Status', fv('tax2_status'))}${pvRow('Filing Type', fv('tax2_filing_type'))}${pvRow('Where is Copy', fv('tax2_location'))}${pvRow('Notes', fv('tax2_notes'))}
+    </div>
+    <div class="pv-section"><div class="pv-section-title">General Notes for Attorney</div>
+      ${pvRow('Notes', fv('general_notes'))}
+    </div>
+  </div>`;
+
+  html += `<div style="text-align:center;margin-top:32px;font-size:11px;color:var(--muted2);line-height:1.9">
+    This is a working summary for attorney reference only and is not a substitute for the official California Judicial Council forms.<br>
+    This document is not legal advice. All official filings must use forms FL-140, FL-141, FL-142, and FL-150 from courts.ca.gov.
+  </div>`;
+
+  document.getElementById('pv-doc').innerHTML = html;
+
+  // Enhance form blocks with page break awareness
+  const formBlocks = document.querySelectorAll('.pv-form-block[data-form-name]');
+  formBlocks.forEach((block, idx) => {
+    const formName = block.getAttribute('data-form-name');
+    const sections = block.querySelectorAll('.pv-section');
+
+    // Add form identifier to each section after the first one for multi-page forms
+    sections.forEach((section, secIdx) => {
+      if (secIdx > 0) {
+        const header = document.createElement('div');
+        header.className = 'pv-continuation-header';
+        header.textContent = `← Continued from ${formName}`;
+        section.insertBefore(header, section.firstChild);
+      }
+    });
+  });
+}
+
+// ═══ BROWSER CHECK ═══
+if (!window.showSaveFilePicker) {
+  document.addEventListener('DOMContentLoaded', () => {
+    wNotice('⚠ This app requires Chrome or Edge to save files. Safari and Firefox are not supported.', 'warn');
+  });
+}
+</script>
+</body>
+</html>

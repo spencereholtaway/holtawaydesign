@@ -48,6 +48,13 @@
   to = "/simpleoutage.html"
   status = 200
 
+# The CA Divorce Disclosures Workbook is a single self-contained page, copied
+# from the CADivorceDisclosures repo into public/cadivorce.html.
+[[redirects]]
+  from = "/cadivorce/"
+  to = "/cadivorce.html"
+  status = 200
+
 # The app is called Simple Outages; send the plural URL to the page.
 [[redirects]]
   from = "/simpleoutages"
