@@ -15,21 +15,16 @@ const description =
 // Pad colours, as the app names them.
 const C = { ember: '#FF5A36', amber: '#FFB020', lime: '#B6E830', cyan: '#35C8FF', blue: '#5B8CFF', violet: '#A974FF', pink: '#FF5FA8' };
 
-// The app's "General MIDI Drums" preset, top row then bottom row, as in the screenshots.
-// `n` is the MIDI note number the page sends when the visitor connects MIDI.
+// The app's default kit, "Finger Drumming Classic": the same four sounds on both hands,
+// mirrored, top row then bottom row. Each sound family has its own colour, as in the app.
+// `n` is the General MIDI note number.
+const CL_HAT = { label: 'Cl Hat', note: 'F#1', n: 42, c: C.cyan };
+const OP_HAT = { label: 'Op Hat', note: 'A#1', n: 46, c: C.blue };
+const KICK = { label: 'Kick', note: 'C1', n: 36, c: C.ember };
+const SNARE = { label: 'Snare', note: 'D1', n: 38, c: C.amber };
 const kit = {
-  left: [
-    { label: 'Cl Hat', note: 'F#1', n: 42, c: C.cyan },
-    { label: 'Clap', note: 'D#1', n: 39, c: C.pink },
-    { label: 'Kick', note: 'C1', n: 36, c: C.ember },
-    { label: 'Snare', note: 'D1', n: 38, c: C.amber },
-  ],
-  right: [
-    { label: 'Lo Tom', note: 'A1', n: 45, c: C.lime },
-    { label: 'Op Hat', note: 'A#1', n: 46, c: C.blue },
-    { label: 'Hi Mid Tom', note: 'C2', n: 48, c: C.lime },
-    { label: 'Crash', note: 'C#2', n: 49, c: C.violet },
-  ],
+  left: [CL_HAT, OP_HAT, KICK, SNARE],
+  right: [OP_HAT, CL_HAT, SNARE, KICK],
 };
 
 const shots = [
@@ -44,9 +39,9 @@ const features = [
   { c: C.lime, title: 'Under your thumbs', body: 'Two clusters of pads sit in the bottom corners of the screen, where your hands already rest. The middle of the screen stays clear for your DAW.' },
   { c: C.cyan, title: 'Loud in the middle', body: 'Hit the centre of a pad for a hard hit and the edge for a soft one. Each pad glows brightest where it plays loudest, or you can give it one fixed velocity.' },
   { c: C.pink, title: 'Gone in one tap', body: 'Tap the hide key and both clusters slide away to a small tab in each corner. Tap a tab, or press Control-Option-P, and they’re back.' },
-  { c: C.violet, title: 'Make the kit yours', body: 'Give every pad its own name, MIDI note and colour. Start from General MIDI Drums, Ableton Drum Rack or Finger Drumming Classic, with up to nine pads a side.' },
+  { c: C.violet, title: 'Make the kit yours', body: 'Give every pad its own name, MIDI note and colour. Start from Finger Drumming Classic, General MIDI Drums or Ableton Drum Rack, with up to nine pads a side.' },
   { c: C.amber, title: 'Works with your DAW', body: 'DrumThumb shows up as a MIDI input called “DrumThumb”. Pick it on a track and hit record. Your DAW stays in front the whole time.' },
-  { c: C.ember, title: 'Real pad sizes', body: 'Pads are sized in millimetres, so they’re the same size under your fingers on a 14-inch or a 16-inch MacBook Pro.' },
+  { c: C.ember, title: 'Drums built in', body: 'No music app open? Turn on Play Built-in Drums and the pads play your Mac’s own General MIDI drum kit instead of sending MIDI.' },
 ];
 
 const daws = ['Ableton Live', 'Logic Pro', 'GarageBand', 'Bitwig Studio', 'FL Studio', 'Reaper'];
@@ -58,11 +53,11 @@ const faqs: Faq[] = [
   },
   {
     q: 'Does DrumThumb make sound on its own?',
-    a: 'No. DrumThumb is a MIDI controller, like a hardware pad controller. It sends notes, and your DAW or drum instrument makes the sound.',
+    a: 'It can. DrumThumb is a MIDI controller first: it sends notes, and your DAW or drum instrument makes the sound. With no music app open, turn on Play Built-in Drums and the pads play your Mac’s own General MIDI drum kit. While that’s on, no MIDI is sent.',
   },
   {
     q: 'How do I use DrumThumb with my DAW?',
-    a: 'DrumThumb appears as a MIDI input called “DrumThumb”. In Logic Pro and GarageBand, select a software instrument track and play. In Ableton Live, open Settings, go to Link, Tempo &amp; MIDI, and turn on Track for DrumThumb under Input Ports. In any other DAW, choose DrumThumb as the track’s MIDI input.',
+    a: 'Your music app sees DrumThumb as a MIDI keyboard, so there’s nothing to install. Open the app’s MIDI settings, find the input named DrumThumb and turn it on, then select a track with a drum instrument. Many apps, including Logic Pro and GarageBand, listen to every MIDI input already.',
   },
   {
     q: 'How does velocity work on a touchscreen?',
@@ -74,7 +69,7 @@ const faqs: Faq[] = [
   },
   {
     q: 'How many pads are there?',
-    a: 'Four a side to start with, eight in all. You can change the grid to up to nine pads a side, and choose the note, name and colour of each one.',
+    a: 'Four a side to start with: closed hat, open hat, kick and snare under each thumb, mirrored, so either hand can keep time or play the groove. You can change the grid to up to nine pads a side, and choose the note, name and colour of each one.',
   },
   {
     q: 'Will the pads get in the way of my DAW?',
@@ -108,7 +103,8 @@ const wrap = "max-width:1080px; margin:0 auto; padding-left:clamp(20px,4vw,48px)
         'Two pad clusters in the bottom corners of the screen, over any DAW',
         'Velocity from where you hit the pad, or a fixed velocity per pad',
         'Custom kits: name, MIDI note and colour for every pad, up to nine pads a side',
-        'Presets for General MIDI Drums, Ableton Drum Rack and finger drumming',
+        'Presets for finger drumming, General MIDI Drums and Ableton Drum Rack',
+        'Built-in drums: play the Mac’s General MIDI drum kit with no music app open',
         'Hide and show the pads with one tap or a keyboard shortcut',
         'Works with a trackpad or mouse, and on an iPad with Sidecar',
       ],
@@ -117,7 +113,7 @@ const wrap = "max-width:1080px; margin:0 auto; padding-left:clamp(20px,4vw,48px)
     faqSchema(faqs),
   ]}
 >
-  <div style="font-family:system-ui,-apple-system,'Helvetica Neue',sans-serif; font-size:18px; line-height:1.55; min-height:100vh; overflow-x:clip">
+  <div style="font-family:system-ui,-apple-system,'Helvetica Neue',sans-serif; font-size:18px; line-height:1.55; min-height:100vh; overflow-x:clip; padding-bottom:var(--dt-clear)">
     <SiteHeader maxWidth={1080} background="rgba(10,10,12,0.92)" border="#2A2A30" color="#E5E5EA" accent="#B6E830" link="#E5E5EA" weight={700} />
 
     <section data-screen-label="Hero" style={`${wrap}; padding-top:clamp(28px,4vw,56px); display:grid; gap:clamp(20px,3vw,32px)`}>
@@ -139,56 +135,16 @@ const wrap = "max-width:1080px; margin:0 auto; padding-left:clamp(20px,4vw,48px)
         </div>
       </div>
 
-      <div class="dt-stage" data-dt-stage role="group" aria-label="Try the pads">
-        <div class="dt-readout">
+      <div class="dt-readout" data-dt-readout>
+        <div style="display:grid; gap:10px; justify-items:start">
           <p class="dt-display dt-hint">Go on, hit a pad</p>
+          <p style="margin:0; max-width:52ch; color:#C7C7CC">The pads are in the bottom corners of this page, where DrumThumb puts them on your screen. They’re the app’s default kit: the same four sounds under each thumb, mirrored.</p>
+        </div>
+        <div style="display:grid; gap:12px; justify-items:start; align-content:center">
           <p class="dt-mono dt-log" data-log aria-hidden="true">Centre is loud, edges are soft</p>
+          <p style="margin:0; font-size:15px; color:#A1A1A6" data-midi-note>This page plays its own drum sounds. The app sends MIDI to your music app, or plays your Mac’s built-in drum kit.</p>
+          <button type="button" class="dt-caps dt-midi" data-midi-connect hidden>Send MIDI instead</button>
         </div>
-        <div class="dt-clusters">
-          <div class="dt-plate dt-plate--l">
-            <div class="dt-head">
-              <button type="button" class="dt-key" data-hide aria-label="Hide pads">
-                <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 1v10M16 6H6M10 2 6 6l4 4" /></svg>
-              </button>
-              <span class="dt-caps">General MIDI Drums</span>
-            </div>
-            <div class="dt-grid">
-              {kit.left.map((p) => (
-                <button type="button" class="dt-pad" data-pad data-note={p.note} data-n={p.n} style={`--c:${p.c}`} aria-label={`${p.label}, ${p.note}`}>
-                  <span class="dt-mono">{p.note}</span>
-                  <span class="dt-caps">{p.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-          <div class="dt-plate dt-plate--r">
-            <div class="dt-head">
-              <span class="dt-caps">MIDI</span>
-              <span class="dt-mono dt-vel"><i></i><span data-vel>VEL 000</span></span>
-              <button type="button" class="dt-key" data-hide aria-label="Hide pads">
-                <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 1v10M2 6h10M8 2l4 4-4 4" /></svg>
-              </button>
-            </div>
-            <div class="dt-grid">
-              {kit.right.map((p) => (
-                <button type="button" class="dt-pad" data-pad data-note={p.note} data-n={p.n} style={`--c:${p.c}`} aria-label={`${p.label}, ${p.note}`}>
-                  <span class="dt-mono">{p.note}</span>
-                  <span class="dt-caps">{p.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-        <button type="button" class="dt-tab dt-tab--l" data-show aria-label="Show pads">
-          {kit.left.map((p) => <i style={`background:${p.c}`} />)}
-        </button>
-        <button type="button" class="dt-tab dt-tab--r" data-show aria-label="Show pads">
-          {kit.right.map((p) => <i style={`background:${p.c}`} />)}
-        </button>
-      </div>
-      <div style="margin-top:-8px; display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; font-size:15px; color:#A1A1A6">
-        <p style="margin:0" data-midi-note>These pads show how DrumThumb looks and responds. On this page they don’t send MIDI or make sound.</p>
-        <button type="button" class="dt-caps dt-midi" data-midi-connect hidden>Send MIDI from this page</button>
       </div>
     </section>
 
@@ -221,8 +177,8 @@ const wrap = "max-width:1080px; margin:0 auto; padding-left:clamp(20px,4vw,48px)
     <section data-section="Your DAW" data-screen-label="Your DAW" style={`${wrap}; padding-top:clamp(56px,8vw,104px); padding-bottom:clamp(56px,8vw,104px); display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:24px clamp(32px,6vw,80px); align-items:start`}>
       <h2 class="dt-display" style={h2}>Works with <span style="color:#FFB020">your DAW</span></h2>
       <div style="display:grid; gap:18px">
-        <p style="margin:0; color:#C7C7CC">DrumThumb creates a MIDI port on your Mac, on channel 10 unless you change it. Anything that listens to MIDI can record it. The first time you open DrumThumb, it walks you through connecting your DAW and checks that a note gets through.</p>
-        <ul class="dt-daws" aria-label="Setup steps are included for">
+        <p style="margin:0; color:#C7C7CC">DrumThumb creates a MIDI port on your Mac, on channel 10 unless you change it. Your music app sees it as a MIDI keyboard, so there’s nothing to install: find the input named DrumThumb in the app’s MIDI settings and turn it on. Many apps, including Logic Pro and GarageBand, listen to every MIDI input already.</p>
+        <ul class="dt-daws" aria-label="Works with">
           {daws.map((d) => <li>{d}</li>)}
           <li>Any other MIDI app</li>
         </ul>
@@ -272,23 +228,147 @@ const wrap = "max-width:1080px; margin:0 auto; padding-left:clamp(20px,4vw,48px)
       <span>Made by <a href="/">Spencer Holtaway</a></span>
     </AppFooter>
   </div>
+  <!-- The pads, over the page the way the app puts them over a music app. -->
+  <div class="dt-overlay" data-dt-stage role="group" aria-label="DrumThumb pads you can play">
+    <div class="dt-plate dt-plate--l">
+      <div class="dt-head">
+        <button type="button" class="dt-key" data-hide aria-label="Hide pads">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 1v10M16 6H6M10 2 6 6l4 4" /></svg>
+        </button>
+        <span class="dt-caps">Finger Drumming Classic</span>
+      </div>
+      <div class="dt-grid">
+        {kit.left.map((p) => (
+          <button type="button" class="dt-pad" data-pad data-note={p.note} data-n={p.n} style={`--c:${p.c}`} aria-label={`${p.label}, ${p.note}`}>
+            <span class="dt-mono">{p.note}</span>
+            <span class="dt-caps">{p.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+    <div class="dt-plate dt-plate--r">
+      <div class="dt-head">
+        <span class="dt-caps" data-out>Drums</span>
+        <span class="dt-mono dt-vel"><i></i><span data-vel>VEL 000</span></span>
+        <button type="button" class="dt-key" data-hide aria-label="Hide pads">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 1v10M2 6h10M8 2l4 4-4 4" /></svg>
+        </button>
+      </div>
+      <div class="dt-grid">
+        {kit.right.map((p) => (
+          <button type="button" class="dt-pad" data-pad data-note={p.note} data-n={p.n} style={`--c:${p.c}`} aria-label={`${p.label}, ${p.note}`}>
+            <span class="dt-mono">{p.note}</span>
+            <span class="dt-caps">{p.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+    <button type="button" class="dt-tab dt-tab--l" data-show aria-label="Show pads">
+      {kit.left.map((p) => <i style={`background:${p.c}`} />)}
+    </button>
+    <button type="button" class="dt-tab dt-tab--r" data-show aria-label="Show pads">
+      {kit.right.map((p) => <i style={`background:${p.c}`} />)}
+    </button>
+  </div>
+
   <Lightbox sizes="(max-width: 1400px) 80vw, 1120px" shots={shots.map(({ name, alt }) => ({ name, alt }))} />
   <PrivacyScript />
 
   <script is:inline>
-    // The hero pads. Like the app: velocity comes from where the pad is hit
-    // (127 at the centre, falling in a straight line to 20 at a corner), and the
-    // flash is set the moment the pointer goes down, with only the decay animated.
+    // The pads. Like the app: velocity comes from where the pad is hit (127 at
+    // the centre, falling in a straight line to 20 at a corner), and the flash is
+    // set the moment the pointer goes down, with only the decay animated. The
+    // note goes out after the flash: to the page's own drum sounds, or as MIDI.
     (function () {
       var stage = document.querySelector('[data-dt-stage]');
-      var log = stage.querySelector('[data-log]');
+      var log = document.querySelector('[data-log]');
       var vel = stage.querySelector('[data-vel]');
+      var out = stage.querySelector('[data-out]');
       var pad3 = function (n) { return ('00' + n).slice(-3); };
 
-      // Web MIDI, where the browser has it: real notes on channel 10 to every MIDI
-      // output on the device, so a drum instrument that is listening plays them.
-      var outs = [];
+      // Drum sounds, made in the browser so there is nothing to download. The
+      // audio is only set up at the first hit.
+      var ctx, master, noise, openHat, pending;
+      function setUp() {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        ctx = new AC();
+        master = ctx.createDynamicsCompressor();
+        master.connect(ctx.destination);
+        noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        var d = noise.getChannelData(0);
+        for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        return true;
+      }
+      // A gain that starts at `level` and dies away over `secs`.
+      function env(level, secs, t) {
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(level, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + secs);
+        g.connect(master);
+        return g;
+      }
+      function tone(type, from, to, sweep, level, secs, t) {
+        var o = ctx.createOscillator();
+        o.type = type;
+        o.frequency.setValueAtTime(from, t);
+        o.frequency.exponentialRampToValueAtTime(to, t + sweep);
+        o.connect(env(level, secs, t));
+        o.start(t);
+        o.stop(t + secs);
+      }
+      function hiss(filter, freq, level, secs, t) {
+        var s = ctx.createBufferSource();
+        s.buffer = noise;
+        var f = ctx.createBiquadFilter();
+        f.type = filter;
+        f.frequency.value = freq;
+        var g = env(level, secs, t);
+        s.connect(f);
+        f.connect(g);
+        s.start(t);
+        s.stop(t + secs);
+        return g;
+      }
+      function drum(n, v) {
+        var t = ctx.currentTime;
+        var a = Math.pow(v / 127, 1.5);
+        if (n === 36) {
+          tone('sine', 150, 45, 0.12, a, 0.4, t);
+          tone('triangle', 900, 120, 0.02, a * 0.4, 0.04, t);
+        } else if (n === 38) {
+          tone('triangle', 240, 160, 0.06, a * 0.6, 0.14, t);
+          hiss('bandpass', 2400, a * 0.9, 0.2, t);
+        } else {
+          // A closed hat cuts off an open one, as on a real kit.
+          if (openHat) openHat.gain.cancelScheduledValues(t), openHat.gain.setTargetAtTime(0, t, 0.01);
+          var g = hiss('highpass', 7500, a * 0.5, n === 46 ? 0.4 : 0.06, t);
+          openHat = n === 46 ? g : null;
+        }
+      }
+      function sound(n, v) {
+        if (!ctx && !setUp()) return;
+        if (ctx.state === 'running') return drum(n, v);
+        // Some browsers only start audio once the finger lifts: play it then.
+        pending = [n, v];
+        ctx.resume().then(function () {
+          if (pending) drum(pending[0], pending[1]);
+          pending = null;
+        }, function () {});
+      }
+      ['pointerup', 'touchend', 'keyup'].forEach(function (t) {
+        addEventListener(t, function () { if (ctx && ctx.state !== 'running') ctx.resume().then(function () {
+          if (pending) drum(pending[0], pending[1]);
+          pending = null;
+        }, function () {}); }, { passive: true });
+      });
+
+      // Web MIDI, where the browser has it and the visitor turns it on: real
+      // notes on channel 10 to every MIDI output, and no sound from the page,
+      // so a hit is never heard twice.
+      var outs = null;
       function send(status, pad, v) {
+        if (!outs) return;
         var n = +pad.getAttribute('data-n');
         outs.forEach(function (o) {
           try { o.send([status, n, v]); } catch (e) {}
@@ -303,7 +383,8 @@ const wrap = "max-width:1080px; margin:0 auto; padding-left:clamp(20px,4vw,48px)
         pad.style.setProperty('--bloom', Math.round(6 + (44 * v) / 127) + 'px');
         vel.textContent = 'VEL ' + pad3(v);
         log.innerHTML = 'NOTE ON <b>' + pad.getAttribute('data-note') + '</b> VEL <b>' + pad3(v) + '</b> CH <b>10</b>';
-        send(0x99, pad, v); // after the flash, as in the app
+        if (outs) send(0x99, pad, v);
+        else sound(+pad.getAttribute('data-n'), v);
       }
       function release(pad) {
         if (!pad.hasAttribute('data-down')) return;
@@ -331,37 +412,44 @@ const wrap = "max-width:1080px; margin:0 auto; padding-left:clamp(20px,4vw,48px)
 
       var connect = document.querySelector('[data-midi-connect]');
       var note = document.querySelector('[data-midi-note]');
+      var soundsNote = note.textContent;
+      function useSounds() {
+        outs = null;
+        out.textContent = 'Drums';
+        note.textContent = soundsNote;
+        connect.textContent = 'Send MIDI instead';
+      }
       function useMidi(access) {
         function refresh() {
+          if (!outs) return;
           outs = [];
           access.outputs.forEach(function (o) { if (o.state !== 'disconnected') outs.push(o); });
-          connect.hidden = true;
           note.textContent = outs.length
-            ? 'Sending MIDI on channel 10 to ' + outs.map(function (o) { return o.name; }).join(', ') + '. Hit a pad to play it.'
+            ? 'Sending MIDI on channel 10 to ' + outs.map(function (o) { return o.name; }).join(', ') + '. The page’s own sounds are off.'
             : 'MIDI is on, but this device has no MIDI output to play through. Open a drum instrument or connect one, and the pads will play it.';
         }
+        outs = [];
+        out.textContent = 'MIDI';
+        connect.textContent = 'Play sounds instead';
         access.onstatechange = refresh;
         refresh();
       }
       if (navigator.requestMIDIAccess) {
-        var ask = function () {
+        connect.hidden = false;
+        connect.addEventListener('click', function () {
+          if (outs) return useSounds();
           navigator.requestMIDIAccess().then(useMidi, function () {
             connect.hidden = true;
-            note.textContent = 'MIDI is blocked for this page, so the pads won’t make sound here.';
+            note.textContent = 'MIDI is blocked for this page, so the pads play the page’s own drum sounds.';
           });
-        };
-        connect.addEventListener('click', ask);
-        // Already allowed on an earlier visit: connect without asking again.
-        var q = navigator.permissions && navigator.permissions.query ? navigator.permissions.query({ name: 'midi' }) : Promise.reject();
-        q.then(function (st) {
-          if (st.state === 'granted') ask();
-          else if (st.state !== 'denied') connect.hidden = false;
-        }, function () { connect.hidden = false; });
+        });
       }
 
       function setHidden(hidden, focusSelector) {
         if (hidden) stage.setAttribute('data-hidden', '');
         else stage.removeAttribute('data-hidden');
+        document.documentElement.toggleAttribute('data-dt-hidden', hidden);
+        if (hidden) log.textContent = 'Pads hidden. Tap a corner tab';
         var next = stage.querySelector(focusSelector);
         if (next) next.focus({ preventScroll: true });
       }
