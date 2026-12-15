@@ -1,0 +1,329 @@
+---
+import Base from '../layouts/Base.astro';
+import Lightbox from '../components/Lightbox.astro';
+import PrivacyScript from '../components/PrivacyScript.astro';
+import Shot from '../components/Shot.astro';
+import AppFooter from '../components/AppFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import AppFaq from '../components/AppFaq.astro';
+import { appSchema, faqSchema, type Faq } from '../data/seo';
+import css from '../styles/drumthumb.css?raw';
+
+const description =
+  'DrumThumb turns the touchscreen on your MacBook Pro into MIDI drum pads. Two clusters sit in the bottom corners, under your thumbs, and play into Ableton Live, Logic Pro or any DAW.';
+
+// Pad colours, as the app names them.
+const C = { ember: '#FF5A36', amber: '#FFB020', lime: '#B6E830', cyan: '#35C8FF', blue: '#5B8CFF', violet: '#A974FF', pink: '#FF5FA8' };
+
+// The app's "General MIDI Drums" preset, top row then bottom row, as in the screenshots.
+const kit = {
+  left: [
+    { label: 'Cl Hat', note: 'F#1', c: C.cyan },
+    { label: 'Clap', note: 'D#1', c: C.pink },
+    { label: 'Kick', note: 'C1', c: C.ember },
+    { label: 'Snare', note: 'D1', c: C.amber },
+  ],
+  right: [
+    { label: 'Lo Tom', note: 'A1', c: C.lime },
+    { label: 'Op Hat', note: 'A#1', c: C.blue },
+    { label: 'Hi Mid Tom', note: 'C2', c: C.lime },
+    { label: 'Crash', note: 'C#2', c: C.violet },
+  ],
+};
+
+const shots = [
+  { name: 'drumthumb/01', label: 'Drum pads for your touchscreen MacBook Pro', alt: 'Drum pads for your touchscreen MacBook Pro. Leave your hardware controller at home. Two clusters of four drum pads sit in the bottom corners of the screen, over a music app.' },
+  { name: 'drumthumb/02', label: 'Play with your thumbs', alt: 'Play with your thumbs. Ergonomically positioned for playing on your touchscreen MacBook Pro. A close view of both pad clusters, with the Kick and Lo Tom pads lit up as they are hit.' },
+  { name: 'drumthumb/03', label: 'Gone in one tap', alt: 'Gone in one tap, back in another. The pads have slid away, leaving a small tab in each bottom corner of the screen.' },
+  { name: 'drumthumb/04', label: 'Make the kit yours', alt: 'Make the kit yours. Any note, any colour, up to nine pads a side. The editor for one pad, with its label, MIDI note, colour and velocity settings.' },
+  { name: 'drumthumb/05', label: 'Works with your DAW', alt: 'Works with your DAW. Pick DrumThumb as the MIDI input and hit record. A track’s MIDI input menu with DrumThumb selected.' },
+];
+
+const features = [
+  { c: C.lime, title: 'Under your thumbs', body: 'Two clusters of pads sit in the bottom corners of the screen, where your hands already rest. The middle of the screen stays clear for your DAW.' },
+  { c: C.cyan, title: 'Loud in the middle', body: 'Hit the centre of a pad for a hard hit and the edge for a soft one. Each pad glows brightest where it plays loudest, or you can give it one fixed velocity.' },
+  { c: C.pink, title: 'Gone in one tap', body: 'Tap the hide key and both clusters slide away to a small tab in each corner. Tap a tab, or press Control-Option-P, and they’re back.' },
+  { c: C.violet, title: 'Make the kit yours', body: 'Give every pad its own name, MIDI note and colour. Start from General MIDI Drums, Ableton Drum Rack or Finger Drumming Classic, with up to nine pads a side.' },
+  { c: C.amber, title: 'Works with your DAW', body: 'DrumThumb shows up as a MIDI input called “DrumThumb”. Pick it on a track and hit record. Your DAW stays in front the whole time.' },
+  { c: C.ember, title: 'Real pad sizes', body: 'Pads are sized in millimetres, so they’re the same size under your fingers on a 14-inch or a 16-inch MacBook Pro.' },
+];
+
+const daws = ['Ableton Live', 'Logic Pro', 'GarageBand', 'Bitwig Studio', 'FL Studio', 'Reaper'];
+
+const faqs: Faq[] = [
+  {
+    q: 'What is DrumThumb?',
+    a: 'A Mac app that puts MIDI drum pads on the touchscreen of your MacBook Pro. The pads sit in the bottom corners of the screen, over whatever music app you have open, and send MIDI notes to it.',
+  },
+  {
+    q: 'Does DrumThumb make sound on its own?',
+    a: 'No. DrumThumb is a MIDI controller, like a hardware pad controller. It sends notes, and your DAW or drum instrument makes the sound.',
+  },
+  {
+    q: 'How do I use DrumThumb with my DAW?',
+    a: 'DrumThumb appears as a MIDI input called “DrumThumb”. In Logic Pro and GarageBand, select a software instrument track and play. In Ableton Live, open Settings, go to Link, Tempo &amp; MIDI, and turn on Track for DrumThumb under Input Ports. In any other DAW, choose DrumThumb as the track’s MIDI input.',
+  },
+  {
+    q: 'How does velocity work on a touchscreen?',
+    a: 'The screen can’t feel how hard you hit, so velocity comes from where you hit. The centre of a pad is the loudest and it gets quieter towards the corners. You can also set a pad to one fixed velocity.',
+  },
+  {
+    q: 'Can I use DrumThumb without a touchscreen?',
+    a: 'Yes. Every pad and control also works with a trackpad or mouse, and the pads work on an iPad connected with Sidecar.',
+  },
+  {
+    q: 'How many pads are there?',
+    a: 'Four a side to start with, eight in all. You can change the grid to up to nine pads a side, and choose the note, name and colour of each one.',
+  },
+  {
+    q: 'Will the pads get in the way of my DAW?',
+    a: 'They only cover the bottom corners, and they never take keyboard focus from your DAW. One tap on the hide key, or Control-Option-P, hides them.',
+  },
+];
+
+const eyebrow = "margin:0; font-size:13px; color:#A1A1A6";
+const h2 = "margin:0; font-size:clamp(40px,6vw,76px); text-wrap:balance";
+const wrap = "max-width:1080px; margin:0 auto; padding-left:clamp(20px,4vw,48px); padding-right:clamp(20px,4vw,48px)";
+---
+
+<Base
+  title="DrumThumb — drum pads for your touchscreen MacBook Pro"
+  description={description}
+  path="/drumthumb"
+  fonts="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Barlow+Semi+Condensed:wght@600&family=IBM+Plex+Mono:wght@500&display=swap"
+  css={css}
+  ogFile="/og/drumthumb.png"
+  themeColor="#0A0A0C"
+  schema={[
+    appSchema(null, {
+      name: 'DrumThumb',
+      path: '/drumthumb',
+      description,
+      type: ['SoftwareApplication'],
+      category: 'MultimediaApplication',
+      os: 'macOS',
+      features: [
+        'MIDI drum pads on the MacBook Pro touchscreen',
+        'Two pad clusters in the bottom corners of the screen, over any DAW',
+        'Velocity from where you hit the pad, or a fixed velocity per pad',
+        'Custom kits: name, MIDI note and colour for every pad, up to nine pads a side',
+        'Presets for General MIDI Drums, Ableton Drum Rack and finger drumming',
+        'Hide and show the pads with one tap or a keyboard shortcut',
+        'Works with a trackpad or mouse, and on an iPad with Sidecar',
+      ],
+      keywords: ['MacBook Pro touchscreen drum pads', 'MIDI drum pad app Mac', 'finger drumming Mac', 'touchscreen MIDI controller', 'virtual MIDI drum pads', 'Ableton drum pads Mac', 'Logic Pro drum pads'],
+    }),
+    faqSchema(faqs),
+  ]}
+>
+  <div style="font-family:system-ui,-apple-system,'Helvetica Neue',sans-serif; font-size:18px; line-height:1.55; min-height:100vh; overflow-x:clip">
+    <SiteHeader maxWidth={1080} background="rgba(10,10,12,0.92)" border="#2A2A30" color="#E5E5EA" accent="#B6E830" link="#E5E5EA" weight={700} />
+
+    <section data-screen-label="Hero" style={`${wrap}; padding-top:clamp(28px,4vw,56px); display:grid; gap:clamp(20px,3vw,32px)`}>
+      <div style="display:grid; gap:14px">
+        <p style="margin:0; display:flex; align-items:center; gap:12px">
+          <Shot name="drumthumb/icon" alt="" widths={[96, 192]} sizes="48px" eager style="width:48px; height:48px" />
+          <span class="dt-caps" style="font-size:16px; color:#E5E5EA">DrumThumb</span>
+        </p>
+        <h1 class="dt-display" style="margin:0; display:grid; gap:.08em; border-top:2px solid #B6E830; border-bottom:2px solid #B6E830; padding:.14em 0 .16em; font-size:clamp(64px,17.5vw,224px)">
+          <span style="color:#B6E830">Drum pads</span>
+          <span style="font-size:.279em; line-height:1; color:#fff">for your touchscreen MacBook&nbsp;Pro</span>
+        </h1>
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px 32px">
+          <p style="margin:0; max-width:52ch; font-size:clamp(17px,1.6vw,20px); color:#C7C7CC; text-wrap:pretty">DrumThumb puts MIDI drum pads in the bottom corners of your screen, under your thumbs, and plays them into whatever DAW you have open. Leave your hardware controller at home.</p>
+          <span data-appstore="pending" class="dt-caps" style="display:inline-flex; align-items:center; gap:10px; min-height:48px; padding:0 20px; border-radius:8px; border:1px dashed #5A5A62; font-size:14px; color:#C7C7CC">
+            <span aria-hidden="true" style="width:8px; height:8px; border-radius:50%; background:#FFB020"></span>
+            Coming soon to the Mac App Store
+          </span>
+        </div>
+      </div>
+
+      <div class="dt-stage" data-dt-stage role="group" aria-label="Try the pads">
+        <div class="dt-readout">
+          <p class="dt-display dt-hint">Go on, hit a pad</p>
+          <p class="dt-mono dt-log" data-log aria-hidden="true">Centre is loud, edges are soft</p>
+        </div>
+        <div class="dt-clusters">
+          <div class="dt-plate dt-plate--l">
+            <div class="dt-head">
+              <button type="button" class="dt-key" data-hide aria-label="Hide pads">
+                <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 1v10M16 6H6M10 2 6 6l4 4" /></svg>
+              </button>
+              <span class="dt-caps">General MIDI Drums</span>
+            </div>
+            <div class="dt-grid">
+              {kit.left.map((p) => (
+                <button type="button" class="dt-pad" data-pad data-note={p.note} style={`--c:${p.c}`} aria-label={`${p.label}, ${p.note}`}>
+                  <span class="dt-mono">{p.note}</span>
+                  <span class="dt-caps">{p.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div class="dt-plate dt-plate--r">
+            <div class="dt-head">
+              <span class="dt-caps">MIDI</span>
+              <span class="dt-mono dt-vel"><i></i><span data-vel>VEL 000</span></span>
+              <button type="button" class="dt-key" data-hide aria-label="Hide pads">
+                <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 1v10M2 6h10M8 2l4 4-4 4" /></svg>
+              </button>
+            </div>
+            <div class="dt-grid">
+              {kit.right.map((p) => (
+                <button type="button" class="dt-pad" data-pad data-note={p.note} style={`--c:${p.c}`} aria-label={`${p.label}, ${p.note}`}>
+                  <span class="dt-mono">{p.note}</span>
+                  <span class="dt-caps">{p.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <button type="button" class="dt-tab dt-tab--l" data-show aria-label="Show pads">
+          {kit.left.map((p) => <i style={`background:${p.c}`} />)}
+        </button>
+        <button type="button" class="dt-tab dt-tab--r" data-show aria-label="Show pads">
+          {kit.right.map((p) => <i style={`background:${p.c}`} />)}
+        </button>
+      </div>
+      <p style="margin:-8px 0 0; font-size:15px; color:#A1A1A6">These pads show how DrumThumb looks and responds. On this page they don’t send MIDI or make sound.</p>
+    </section>
+
+    <section data-section="Features" data-screen-label="Features" style={`${wrap}; padding-top:clamp(56px,8vw,104px); display:grid; gap:clamp(24px,4vw,40px)`}>
+      <div style="display:grid; gap:14px">
+        <h2 class="dt-display" style={h2}>Play where your hands <span style="color:#35C8FF">already are</span></h2>
+        <p style="margin:0; max-width:62ch; color:#C7C7CC">Finger drumming on a laptop usually means a controller on the desk beside it. DrumThumb puts the pads on the screen itself, sized and placed for the fingers and thumbs of both hands, so a beat is always one reach away.</p>
+      </div>
+      <ul class="dt-feats">
+        {features.map((f) => (
+          <li style={`--c:${f.c}`}>
+            <h3 class="dt-display">{f.title}</h3>
+            <p>{f.body}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section data-section="Screenshots" data-screen-label="Screenshots" style={`${wrap}; padding-top:clamp(56px,8vw,104px); display:grid; gap:20px`}>
+      <p class="dt-caps" style={eyebrow}>Screenshots</p>
+      <div class="dt-shots">
+        {shots.map((s, i) => (
+          <button type="button" class="dt-shot" data-thumb aria-label={`View screenshot ${i + 1} of ${shots.length}: ${s.label}`}>
+            <Shot name={s.name} alt="" widths={[240, 400, 640, 960]} sizes="(max-width: 700px) 90vw, 200px" />
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <section data-section="Your DAW" data-screen-label="Your DAW" style={`${wrap}; padding-top:clamp(56px,8vw,104px); padding-bottom:clamp(56px,8vw,104px); display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:24px clamp(32px,6vw,80px); align-items:start`}>
+      <h2 class="dt-display" style={h2}>Works with <span style="color:#FFB020">your DAW</span></h2>
+      <div style="display:grid; gap:18px">
+        <p style="margin:0; color:#C7C7CC">DrumThumb creates a MIDI port on your Mac, on channel 10 unless you change it. Anything that listens to MIDI can record it. The first time you open DrumThumb, it walks you through connecting your DAW and checks that a note gets through.</p>
+        <ul class="dt-daws" aria-label="Setup steps are included for">
+          {daws.map((d) => <li>{d}</li>)}
+          <li>Any other MIDI app</li>
+        </ul>
+      </div>
+    </section>
+
+    <AppFaq faqs={faqs} maxWidth={1080} ink="#E5E5EA" body="#C7C7CC" rule="#2A2A30" link="#FFB020" headingStyle="font-family:'Barlow Condensed','Arial Narrow',system-ui,sans-serif; font-weight:800; text-transform:uppercase; line-height:.95; font-size:clamp(40px,6vw,76px)" questionStyle="font-weight:700; font-size:18px" flushTop />
+
+    <section id="support" data-section="Support" data-screen-label="Support" style={`${wrap}`}>
+      <div style="border-top:2px solid #FF5FA8; padding-top:clamp(32px,5vw,56px); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:16px 24px">
+        <h2 class="dt-display" style="margin:0; font-size:clamp(40px,6vw,76px)">Need help? <span style="color:#FF5FA8">E-mail me!</span></h2>
+        <a href="mailto:spencer@holtawaydesign.com" style="font-size:clamp(18px,2vw,24px); font-weight:600">spencer@holtawaydesign.com</a>
+      </div>
+    </section>
+
+    <section id="privacy" data-section="Privacy" data-screen-label="Privacy Policy" style={`${wrap}; padding-top:clamp(32px,5vw,56px); padding-bottom:clamp(64px,8vw,112px); display:block`}>
+      <details style="border-top:1px solid #E5E5EA; border-bottom:1px solid #E5E5EA">
+        <summary style="cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:16px; min-height:64px; font-weight:600; font-size:17px">View privacy policy<span aria-hidden="true" style="font-size:24px; font-weight:400">+</span></summary>
+        <div style="padding:8px 0 48px; max-width:70ch; display:grid; gap:14px; font-size:17px; color:#C7C7CC">
+          <h2 style="margin:0; font-weight:700; font-size:clamp(28px,3.4vw,40px); line-height:1.08; letter-spacing:-0.02em; color:#E5E5EA">DrumThumb Privacy Policy</h2>
+          <p style="margin:0"><strong>Last updated: December 15, 2026</strong></p>
+          <p style="margin:0">DrumThumb is a Mac app made by Spencer Holtaway. This policy explains what the app does with your information. The short version: it collects nothing.</p>
+          <h3 style="margin:24px 0 0; font-weight:700; font-size:21px; color:#E5E5EA">What DrumThumb collects</h3>
+          <p style="margin:0">Nothing. DrumThumb does not collect, store on a server, share or sell any personal information. It has no accounts, no analytics, no advertising and no third-party tracking. The app does not connect to the internet.</p>
+          <h3 style="margin:24px 0 0; font-weight:700; font-size:21px; color:#E5E5EA">What stays on your Mac</h3>
+          <p style="margin:0">Your settings (such as the MIDI channel, shortcuts and which display shows the pads) and the drum kits you make are saved on your Mac, inside the app's own storage. They are never sent anywhere. Deleting the app's data removes them.</p>
+          <h3 style="margin:24px 0 0; font-weight:700; font-size:21px; color:#E5E5EA">Files you choose</h3>
+          <p style="margin:0">If you export a kit, DrumThumb writes one file to the place you pick. If you import a kit, it reads the one file you pick. It cannot see any other files.</p>
+          <h3 style="margin:24px 0 0; font-weight:700; font-size:21px; color:#E5E5EA">MIDI and sound</h3>
+          <p style="margin:0">DrumThumb sends MIDI notes to music apps on your Mac through its own virtual MIDI port. When you use Learn in the pad editor, it listens for one note from your connected MIDI devices for up to ten seconds so it can fill in the note number. That note is not stored or sent anywhere.</p>
+          <h3 style="margin:24px 0 0; font-weight:700; font-size:21px; color:#E5E5EA">What DrumThumb does not do</h3>
+          <p style="margin:0">It does not record your screen, read the contents of other apps, log your typing or use the microphone or camera.</p>
+          <h3 style="margin:24px 0 0; font-weight:700; font-size:21px; color:#E5E5EA">Information Apple provides</h3>
+          <p style="margin:0">If you agree to share diagnostics with app developers in your Mac's settings, Apple may show us anonymous crash and usage reports for the app. We receive nothing that identifies you.</p>
+          <h3 style="margin:24px 0 0; font-weight:700; font-size:21px; color:#E5E5EA">Children</h3>
+          <p style="margin:0">DrumThumb does not collect information from anyone, including children.</p>
+          <h3 style="margin:24px 0 0; font-weight:700; font-size:21px; color:#E5E5EA">Changes</h3>
+          <p style="margin:0">If this policy changes, the new version will be posted on this page with a new date.</p>
+          <h3 style="margin:24px 0 0; font-weight:700; font-size:21px; color:#E5E5EA">Contact</h3>
+          <p style="margin:0">Spencer Holtaway<br /><strong><a href="mailto:spencer@holtawaydesign.com">spencer@holtawaydesign.com</a></strong></p>
+        </div>
+      </details>
+    </section>
+
+    <AppFooter maxWidth={1080} color="#A1A1A6" ink="#E5E5EA" border="1px solid #2A2A30">
+      <span>DrumThumb</span>
+      <span>Made by <a href="/">Spencer Holtaway</a></span>
+    </AppFooter>
+  </div>
+  <Lightbox sizes="(max-width: 1400px) 80vw, 1120px" shots={shots.map(({ name, alt }) => ({ name, alt }))} />
+  <PrivacyScript />
+
+  <script is:inline>
+    // The hero pads. Like the app: velocity comes from where the pad is hit
+    // (127 at the centre, falling in a straight line to 20 at a corner), and the
+    // flash is set the moment the pointer goes down, with only the decay animated.
+    (function () {
+      var stage = document.querySelector('[data-dt-stage]');
+      var log = stage.querySelector('[data-log]');
+      var vel = stage.querySelector('[data-vel]');
+      var pad3 = function (n) { return ('00' + n).slice(-3); };
+
+      function hit(pad, v) {
+        pad.setAttribute('data-down', '');
+        if (v > 70) pad.setAttribute('data-hot', '');
+        pad.style.setProperty('--f', (0.3 + (0.7 * v) / 127).toFixed(3));
+        pad.style.setProperty('--bloom', Math.round(6 + (44 * v) / 127) + 'px');
+        vel.textContent = 'VEL ' + pad3(v);
+        log.innerHTML = 'NOTE ON <b>' + pad.getAttribute('data-note') + '</b> VEL <b>' + pad3(v) + '</b> CH <b>10</b>';
+      }
+      function release(pad) {
+        if (!pad.hasAttribute('data-down')) return;
+        pad.removeAttribute('data-down');
+        pad.removeAttribute('data-hot');
+        pad.style.setProperty('--f', '0');
+      }
+
+      stage.querySelectorAll('[data-pad]').forEach(function (pad) {
+        pad.addEventListener('pointerdown', function (e) {
+          var r = pad.getBoundingClientRect();
+          var d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) / Math.hypot(r.width / 2, r.height / 2);
+          hit(pad, Math.round(127 - 107 * Math.min(1, d)));
+        });
+        ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(function (t) {
+          pad.addEventListener(t, function () { release(pad); });
+        });
+        // Keyboard: Space or Enter plays the pad at a fixed velocity.
+        pad.addEventListener('keydown', function (e) {
+          if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) hit(pad, 100);
+        });
+        pad.addEventListener('keyup', function () { release(pad); });
+      });
+
+      function setHidden(hidden, focusSelector) {
+        if (hidden) stage.setAttribute('data-hidden', '');
+        else stage.removeAttribute('data-hidden');
+        var next = stage.querySelector(focusSelector);
+        if (next) next.focus({ preventScroll: true });
+      }
+      stage.querySelectorAll('[data-hide]').forEach(function (b) {
+        b.addEventListener('click', function () { setHidden(true, '[data-show]'); });
+      });
+      stage.querySelectorAll('[data-show]').forEach(function (b) {
+        b.addEventListener('click', function () { setHidden(false, '[data-hide]'); });
+      });
+    })();
+  </script>
+</Base>

@@ -15,8 +15,9 @@ export const APPS: Record<AppSlug, { name: string; price: string | null }> = {
 export const priceOf = (app: AppSlug) => APPS[app].price ?? 'Price TBC';
 
 /** Every app page on the site, A to Z, for the footer: the apps above plus
- *  Simple LatLon. `platform` is set where it isn't iPhone. */
+ *  Mac apps. `platform` is set where it isn't iPhone. */
 export const APP_PAGES: { href: string; name: string; platform?: string }[] = [
   ...Object.entries(APPS).map(([slug, a]) => ({ href: `/${slug}`, name: a.name })),
+  { href: '/drumthumb', name: 'DrumThumb', platform: 'Mac' },
   { href: '/simplelatlon', name: 'Simple LatLon', platform: 'Mac' },
 ].sort((a, b) => a.name.localeCompare(b.name));

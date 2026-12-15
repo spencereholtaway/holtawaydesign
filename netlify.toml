@@ -19,6 +19,11 @@
   status = 200
 
 [[redirects]]
+  from = "/drumthumb/"
+  to = "/drumthumb.html"
+  status = 200
+
+[[redirects]]
   from = "/fishingforcompliments/"
   to = "/fishingforcompliments.html"
   status = 200
