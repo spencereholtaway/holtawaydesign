@@ -62,3 +62,9 @@ a:hover{color:#B6E830}
 .dt-midi[hidden]{display:none}
 .dt-midi:hover{background:#B6E830}
 .dt-midi:focus-visible{outline:2px solid #fff;outline-offset:3px}
+/* The hero headline: both lines run the full width between the rules, as on the App Store
+   screenshots. Sizes are each line's width in Barlow Condensed 800, as a share of the box. */
+.dt-title{container-type:inline-size;margin:0;display:grid;gap:1.6cqw;border-top:2px solid #B6E830;border-bottom:2px solid #B6E830;padding:3cqw 0 3.4cqw;overflow:hidden;white-space:nowrap;color:#fff}
+.dt-title span{display:block;line-height:.86}
+.dt-title span:first-child{font-size:24.2cqw}
+.dt-title span:last-child{font-size:6.9cqw}
