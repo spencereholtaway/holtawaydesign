@@ -16,18 +16,19 @@ const description =
 const C = { ember: '#FF5A36', amber: '#FFB020', lime: '#B6E830', cyan: '#35C8FF', blue: '#5B8CFF', violet: '#A974FF', pink: '#FF5FA8' };
 
 // The app's "General MIDI Drums" preset, top row then bottom row, as in the screenshots.
+// `n` is the MIDI note number the page sends when the visitor connects MIDI.
 const kit = {
   left: [
-    { label: 'Cl Hat', note: 'F#1', c: C.cyan },
-    { label: 'Clap', note: 'D#1', c: C.pink },
-    { label: 'Kick', note: 'C1', c: C.ember },
-    { label: 'Snare', note: 'D1', c: C.amber },
+    { label: 'Cl Hat', note: 'F#1', n: 42, c: C.cyan },
+    { label: 'Clap', note: 'D#1', n: 39, c: C.pink },
+    { label: 'Kick', note: 'C1', n: 36, c: C.ember },
+    { label: 'Snare', note: 'D1', n: 38, c: C.amber },
   ],
   right: [
-    { label: 'Lo Tom', note: 'A1', c: C.lime },
-    { label: 'Op Hat', note: 'A#1', c: C.blue },
-    { label: 'Hi Mid Tom', note: 'C2', c: C.lime },
-    { label: 'Crash', note: 'C#2', c: C.violet },
+    { label: 'Lo Tom', note: 'A1', n: 45, c: C.lime },
+    { label: 'Op Hat', note: 'A#1', n: 46, c: C.blue },
+    { label: 'Hi Mid Tom', note: 'C2', n: 48, c: C.lime },
+    { label: 'Crash', note: 'C#2', n: 49, c: C.violet },
   ],
 };
 
@@ -153,7 +154,7 @@ const wrap = "max-width:1080px; margin:0 auto; padding-left:clamp(20px,4vw,48px)
             </div>
             <div class="dt-grid">
               {kit.left.map((p) => (
-                <button type="button" class="dt-pad" data-pad data-note={p.note} style={`--c:${p.c}`} aria-label={`${p.label}, ${p.note}`}>
+                <button type="button" class="dt-pad" data-pad data-note={p.note} data-n={p.n} style={`--c:${p.c}`} aria-label={`${p.label}, ${p.note}`}>
                   <span class="dt-mono">{p.note}</span>
                   <span class="dt-caps">{p.label}</span>
                 </button>
@@ -170,7 +171,7 @@ const wrap = "max-width:1080px; margin:0 auto; padding-left:clamp(20px,4vw,48px)
             </div>
             <div class="dt-grid">
               {kit.right.map((p) => (
-                <button type="button" class="dt-pad" data-pad data-note={p.note} style={`--c:${p.c}`} aria-label={`${p.label}, ${p.note}`}>
+                <button type="button" class="dt-pad" data-pad data-note={p.note} data-n={p.n} style={`--c:${p.c}`} aria-label={`${p.label}, ${p.note}`}>
                   <span class="dt-mono">{p.note}</span>
                   <span class="dt-caps">{p.label}</span>
                 </button>
@@ -185,7 +186,10 @@ const wrap = "max-width:1080px; margin:0 auto; padding-left:clamp(20px,4vw,48px)
           {kit.right.map((p) => <i style={`background:${p.c}`} />)}
         </button>
       </div>
-      <p style="margin:-8px 0 0; font-size:15px; color:#A1A1A6">These pads show how DrumThumb looks and responds. On this page they don’t send MIDI or make sound.</p>
+      <div style="margin-top:-8px; display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; font-size:15px; color:#A1A1A6">
+        <p style="margin:0" data-midi-note>These pads show how DrumThumb looks and responds. On this page they don’t send MIDI or make sound.</p>
+        <button type="button" class="dt-caps dt-midi" data-midi-connect hidden>Send MIDI from this page</button>
+      </div>
     </section>
 
     <section data-section="Features" data-screen-label="Features" style={`${wrap}; padding-top:clamp(56px,8vw,104px); display:grid; gap:clamp(24px,4vw,40px)`}>
@@ -281,17 +285,30 @@ const wrap = "max-width:1080px; margin:0 auto; padding-left:clamp(20px,4vw,48px)
       var vel = stage.querySelector('[data-vel]');
       var pad3 = function (n) { return ('00' + n).slice(-3); };
 
+      // Web MIDI, where the browser has it: real notes on channel 10 to every MIDI
+      // output on the device, so a drum instrument that is listening plays them.
+      var outs = [];
+      function send(status, pad, v) {
+        var n = +pad.getAttribute('data-n');
+        outs.forEach(function (o) {
+          try { o.send([status, n, v]); } catch (e) {}
+        });
+      }
+
       function hit(pad, v) {
+        if (pad.hasAttribute('data-down')) send(0x89, pad, 0);
         pad.setAttribute('data-down', '');
         if (v > 70) pad.setAttribute('data-hot', '');
         pad.style.setProperty('--f', (0.3 + (0.7 * v) / 127).toFixed(3));
         pad.style.setProperty('--bloom', Math.round(6 + (44 * v) / 127) + 'px');
         vel.textContent = 'VEL ' + pad3(v);
         log.innerHTML = 'NOTE ON <b>' + pad.getAttribute('data-note') + '</b> VEL <b>' + pad3(v) + '</b> CH <b>10</b>';
+        send(0x99, pad, v); // after the flash, as in the app
       }
       function release(pad) {
         if (!pad.hasAttribute('data-down')) return;
         pad.removeAttribute('data-down');
+        send(0x89, pad, 0);
         pad.removeAttribute('data-hot');
         pad.style.setProperty('--f', '0');
       }
@@ -311,6 +328,36 @@ const wrap = "max-width:1080px; margin:0 auto; padding-left:clamp(20px,4vw,48px)
         });
         pad.addEventListener('keyup', function () { release(pad); });
       });
+
+      var connect = document.querySelector('[data-midi-connect]');
+      var note = document.querySelector('[data-midi-note]');
+      function useMidi(access) {
+        function refresh() {
+          outs = [];
+          access.outputs.forEach(function (o) { if (o.state !== 'disconnected') outs.push(o); });
+          connect.hidden = true;
+          note.textContent = outs.length
+            ? 'Sending MIDI on channel 10 to ' + outs.map(function (o) { return o.name; }).join(', ') + '. Hit a pad to play it.'
+            : 'MIDI is on, but this device has no MIDI output to play through. Open a drum instrument or connect one, and the pads will play it.';
+        }
+        access.onstatechange = refresh;
+        refresh();
+      }
+      if (navigator.requestMIDIAccess) {
+        var ask = function () {
+          navigator.requestMIDIAccess().then(useMidi, function () {
+            connect.hidden = true;
+            note.textContent = 'MIDI is blocked for this page, so the pads won’t make sound here.';
+          });
+        };
+        connect.addEventListener('click', ask);
+        // Already allowed on an earlier visit: connect without asking again.
+        var q = navigator.permissions && navigator.permissions.query ? navigator.permissions.query({ name: 'midi' }) : Promise.reject();
+        q.then(function (st) {
+          if (st.state === 'granted') ask();
+          else if (st.state !== 'denied') connect.hidden = false;
+        }, function () { connect.hidden = false; });
+      }
 
       function setHidden(hidden, focusSelector) {
         if (hidden) stage.setAttribute('data-hidden', '');

@@ -58,3 +58,7 @@ a:hover{color:#B6E830}
 .dt-feats p{margin:0;color:#C7C7CC}
 .dt-daws{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
 .dt-daws li{padding:6px 12px;border-radius:6px;border:1px solid #2A2A30;font-size:14px;color:#C7C7CC}
+.dt-midi{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;border:0;background:#FFB020;color:#000;font-size:13px;cursor:pointer}
+.dt-midi[hidden]{display:none}
+.dt-midi:hover{background:#B6E830}
+.dt-midi:focus-visible{outline:2px solid #fff;outline-offset:3px}
