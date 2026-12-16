@@ -148,6 +148,29 @@ const wrap = "max-width:1080px; margin:0 auto; padding-left:clamp(20px,4vw,48px)
       </div>
     </section>
 
+    <section data-section="Screenshots" data-screen-label="Screenshots" aria-roledescription="carousel" aria-label="Screenshots" data-carousel style={`${wrap}; padding-top:clamp(24px,3vw,40px); display:grid; gap:14px`}>
+      <div class="dt-track" data-car-track tabindex="0" aria-label="Screenshots, scroll sideways for more">
+        {shots.map((s, i) => (
+          <button type="button" class="dt-shot" data-thumb aria-label={`View screenshot ${i + 1} of ${shots.length}: ${s.label}`}>
+            <Shot name={s.name} alt="" widths={[400, 640, 960, 1400, 2000]} sizes="(max-width: 1080px) 82vw, 860px" eager={i === 0} />
+          </button>
+        ))}
+      </div>
+      <div class="dt-carnav">
+        <div class="dt-dots">
+          {shots.map((s, i) => <button type="button" data-car-dot aria-label={`Screenshot ${i + 1} of ${shots.length}: ${s.label}`} aria-current={i === 0 ? 'true' : undefined}></button>)}
+        </div>
+        <div style="display:flex; gap:8px">
+          <button type="button" class="dt-arrow" data-car-prev aria-label="Previous screenshot" disabled>
+            <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7H2M7 2 2 7l5 5" /></svg>
+          </button>
+          <button type="button" class="dt-arrow" data-car-next aria-label="Next screenshot">
+            <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h15M11 2l5 5-5 5" /></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
     <section data-section="Features" data-screen-label="Features" style={`${wrap}; padding-top:clamp(56px,8vw,104px); display:grid; gap:clamp(24px,4vw,40px)`}>
       <div style="display:grid; gap:14px">
         <h2 class="dt-display" style={h2}>Play where your hands <span style="color:#35C8FF">already are</span></h2>
@@ -161,17 +184,6 @@ const wrap = "max-width:1080px; margin:0 auto; padding-left:clamp(20px,4vw,48px)
           </li>
         ))}
       </ul>
-    </section>
-
-    <section data-section="Screenshots" data-screen-label="Screenshots" style={`${wrap}; padding-top:clamp(56px,8vw,104px); display:grid; gap:20px`}>
-      <p class="dt-caps" style={eyebrow}>Screenshots</p>
-      <div class="dt-shots">
-        {shots.map((s, i) => (
-          <button type="button" class="dt-shot" data-thumb aria-label={`View screenshot ${i + 1} of ${shots.length}: ${s.label}`}>
-            <Shot name={s.name} alt="" widths={[240, 400, 640, 960]} sizes="(max-width: 700px) 90vw, 200px" />
-          </button>
-        ))}
-      </div>
     </section>
 
     <section data-section="Your DAW" data-screen-label="Your DAW" style={`${wrap}; padding-top:clamp(56px,8vw,104px); padding-bottom:clamp(56px,8vw,104px); display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:24px clamp(32px,6vw,80px); align-items:start`}>
@@ -273,6 +285,44 @@ const wrap = "max-width:1080px; margin:0 auto; padding-left:clamp(20px,4vw,48px)
 
   <Lightbox sizes="(max-width: 1400px) 80vw, 1120px" shots={shots.map(({ name, alt }) => ({ name, alt }))} />
   <PrivacyScript />
+
+  <script is:inline>
+    // The screenshot carousel: a strip that scrolls and snaps on its own. This
+    // adds the arrows and dots, and keeps them in step with where it has scrolled to.
+    (function () {
+      var root = document.querySelector('[data-carousel]');
+      var track = root.querySelector('[data-car-track]');
+      var slides = track.children;
+      var dots = root.querySelectorAll('[data-car-dot]');
+      var prev = root.querySelector('[data-car-prev]');
+      var next = root.querySelector('[data-car-next]');
+      var at = 0;
+      function go(i) {
+        i = Math.max(0, Math.min(slides.length - 1, i));
+        track.scrollTo({ left: slides[i].offsetLeft - track.offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
+      function update() {
+        var x = track.scrollLeft, best = 0;
+        for (var i = 0; i < slides.length; i++) {
+          if (Math.abs(slides[i].offsetLeft - track.offsetLeft - x) < Math.abs(slides[best].offsetLeft - track.offsetLeft - x)) best = i;
+        }
+        if (x >= track.scrollWidth - track.clientWidth - 2) best = slides.length - 1;
+        at = best;
+        dots.forEach(function (d, i) {
+          if (i === at) d.setAttribute('aria-current', 'true');
+          else d.removeAttribute('aria-current');
+        });
+        prev.disabled = at === 0;
+        next.disabled = at === slides.length - 1;
+      }
+      prev.addEventListener('click', function () { go(at - 1); });
+      next.addEventListener('click', function () { go(at + 1); });
+      dots.forEach(function (d, i) { d.addEventListener('click', function () { go(i); }); });
+      track.addEventListener('scroll', update, { passive: true });
+      addEventListener('resize', update);
+      update();
+    })();
+  </script>
 
   <script is:inline>
     // The pads. Like the app: velocity comes from where the pad is hit (127 at
