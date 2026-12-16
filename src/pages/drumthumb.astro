@@ -152,7 +152,7 @@ const wrap = "max-width:1080px; margin:0 auto; padding-left:clamp(20px,4vw,48px)
       <div class="dt-track" data-car-track tabindex="0" aria-label="Screenshots, scroll sideways for more">
         {shots.map((s, i) => (
           <button type="button" class="dt-shot" data-thumb aria-label={`View screenshot ${i + 1} of ${shots.length}: ${s.label}`}>
-            <Shot name={s.name} alt="" widths={[400, 640, 960, 1400, 2000]} sizes="(max-width: 1080px) 82vw, 860px" eager={i === 0} />
+            <Shot name={s.name} alt="" widths={[400, 640, 960, 1400, 2000]} sizes="(max-width: 1080px) 76vw, 790px" eager={i === 0} />
           </button>
         ))}
       </div>
@@ -297,17 +297,19 @@ const wrap = "max-width:1080px; margin:0 auto; padding-left:clamp(20px,4vw,48px)
       var prev = root.querySelector('[data-car-prev]');
       var next = root.querySelector('[data-car-next]');
       var at = 0;
+      // A slide's centre, measured along the strip.
+      function mid(el) { return el.offsetLeft - track.offsetLeft + el.offsetWidth / 2; }
       function go(i) {
         i = Math.max(0, Math.min(slides.length - 1, i));
-        track.scrollTo({ left: slides[i].offsetLeft - track.offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        track.scrollTo({ left: mid(slides[i]) - track.clientWidth / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       }
       function update() {
-        var x = track.scrollLeft, best = 0;
+        var x = track.scrollLeft + track.clientWidth / 2, best = 0;
         for (var i = 0; i < slides.length; i++) {
-          if (Math.abs(slides[i].offsetLeft - track.offsetLeft - x) < Math.abs(slides[best].offsetLeft - track.offsetLeft - x)) best = i;
+          if (Math.abs(mid(slides[i]) - x) < Math.abs(mid(slides[best]) - x)) best = i;
         }
-        if (x >= track.scrollWidth - track.clientWidth - 2) best = slides.length - 1;
         at = best;
+        for (var j = 0; j < slides.length; j++) slides[j].toggleAttribute('data-current', j === at);
         dots.forEach(function (d, i) {
           if (i === at) d.setAttribute('aria-current', 'true');
           else d.removeAttribute('aria-current');

@@ -50,10 +50,11 @@ a:hover{color:#B6E830}
 .dt-overlay[data-hidden] .dt-plate{transform:translateY(100%);visibility:hidden;transition:transform .18s ease-out,visibility 0s .18s}
 .dt-overlay[data-hidden] .dt-tab{transform:none;visibility:visible;transition:transform .18s ease-out}
 
-.dt-track{display:flex;gap:clamp(10px,1.6vw,20px);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:clamp(8px,1.2vw,14px);overscroll-behavior-x:contain}
+.dt-track{display:flex;gap:clamp(10px,1.6vw,20px);overflow-x:auto;padding-inline:10%;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:clamp(8px,1.2vw,14px);overscroll-behavior-x:contain}
 .dt-track::-webkit-scrollbar{display:none}
 .dt-track:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.dt-shot{flex:0 0 min(86%,860px);scroll-snap-align:start;padding:0;border:1px solid #2A2A30;background:#000;border-radius:clamp(8px,1.2vw,14px);cursor:zoom-in;overflow:hidden}
+.dt-shot{flex:0 0 100%;scroll-snap-align:center;opacity:.4;transition:opacity .25s;padding:0;border:1px solid #2A2A30;background:#000;border-radius:clamp(8px,1.2vw,14px);cursor:zoom-in;overflow:hidden}
+.dt-shot[data-current]{opacity:1}
 .dt-shot img{display:block;width:100%;height:auto}
 .dt-shot:focus-visible{outline-offset:-3px}
 .dt-carnav{display:flex;justify-content:space-between;align-items:center;gap:16px}
