@@ -33,7 +33,7 @@ const hasIcon = has('bento/icon');
 
 const steps = [
   { title: 'Measure the drawer', body: 'Type in its width, depth and height. Bento leaves a little room all round, so the tray drops in and the drawer still closes.' },
-  { title: 'Add your things', body: 'Pick from 57 measured things, from AA batteries and SD cards to spice jars and coins, or add anything else with its own size.' },
+  { title: 'Add your things', body: 'Pick from 57 common things with their sizes built in, from AA batteries and SD cards to spice jars and coins, or add anything else with its own size.' },
   { title: 'Move things around', body: 'Each thing gets a pocket that fits it. Drag pockets, edges and dividers where you want them, and the rest of the tray makes room.' },
   { title: 'Print it', body: 'Look at the tray in 3D, then export a 3MF or STL file and open it in your slicer.' },
 ];
@@ -66,12 +66,8 @@ const faqs: Faq[] = [
     a: 'Turn on Split to fit my printer. Bento cuts the tray into pieces that each fit the bed. The pieces sit flush against each other in the drawer.',
   },
   {
-    q: 'Is Bento a Gridfinity generator?',
-    a: 'No. Gridfinity is a system of standard bins on a fixed grid. Bento makes one custom tray for one drawer, with each pocket sized to the thing that goes in it.',
-  },
-  {
     q: 'What can I put in a tray?',
-    a: 'Anything you can measure. Bento comes with 57 measured things, including batteries, bank and SD cards, spice jars, coffee pods, pencils, hex bits, fuses, bobbins and coins. For anything else, type in a name and its width, depth and height.',
+    a: 'Anything you can measure. Bento comes with the sizes of 57 common things, including batteries, bank and SD cards, spice jars, coffee pods, pencils, hex bits, fuses, bobbins and coins. For anything else, type in a name and its width, depth and height.',
   },
   {
     q: 'Can I work in inches?',
@@ -106,7 +102,7 @@ const ink = 'var(--ink)';
       price,
       features: [
         'Designs custom 3D printed drawer organizer trays without CAD',
-        'A pocket sized to each thing, from 57 measured things or your own sizes',
+        'A pocket sized to each thing, from 57 common things or your own sizes',
         'Drag any pocket, edge or divider and the layout makes room',
         'Open compartments with dividers you can move, split and join',
         'Names cut into the floor of pockets and compartments',
@@ -117,7 +113,7 @@ const ink = 'var(--ink)';
         'Millimetres or inches',
         'No subscription, no account, no tracking',
       ],
-      keywords: ['3D printed drawer organizer', 'custom drawer organizer generator', 'drawer tray 3D print', 'drawer insert designer', '3D printing app for Mac', 'Gridfinity alternative', '3MF tray generator', 'desk drawer organizer STL'],
+      keywords: ['3D printed drawer organizer', 'custom drawer organizer generator', 'drawer tray 3D print', 'drawer insert designer', '3D printing app for Mac', '3MF tray generator', 'desk drawer organizer STL'],
     }),
     faqSchema(faqs),
   ]}
@@ -245,6 +241,8 @@ const ink = 'var(--ink)';
           <p>When you export a tray for printing, Bento writes the 3MF or STL files to the place you pick. When you open or import a tray from somewhere else, it reads the file you pick. It can't see any other files.</p>
           <h3>What stays on your Mac</h3>
           <p>Your settings, such as millimetres or inches, your printer and the defaults for new trays, are saved on your Mac inside the app's own storage. They are never sent anywhere.</p>
+          <h3>Deleting your data</h3>
+          <p>We hold no data about you, so there is nothing for us to delete. Everything Bento saves is on your Mac or in your own iCloud Drive: delete a tray to remove it, and delete the app to remove its settings.</p>
           <h3>Information Apple provides</h3>
           <p>If you agree to share diagnostics with app developers in your Mac's settings, Apple may show us anonymous crash and usage reports for the app. We receive nothing that identifies you.</p>
           <h3>Children</h3>
