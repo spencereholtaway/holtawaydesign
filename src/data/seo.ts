@@ -22,12 +22,15 @@ interface AppInfo {
   features: string[];
   /** Search phrases the page is about, for schema.org `keywords`. */
   keywords: string[];
+  /** For an app that isn't in APPS (the Mac apps): its App Store link once live, and its price, e.g. '$9.99'. */
+  store?: string | null;
+  price?: string;
 }
 
 /** SoftwareApplication JSON-LD for an app on the App Store. Price and link come from APPS and APP_STORE. */
 export function appSchema(slug: AppSlug | null, info: AppInfo) {
-  const store = slug ? APP_STORE[slug] : null;
-  const price = slug ? APPS[slug].price : null;
+  const store = slug ? APP_STORE[slug] : (info.store ?? null);
+  const price = slug ? APPS[slug].price : (info.price ?? null);
   const amount = price === 'Free' ? '0' : price?.replace('$', '');
   return {
     '@context': 'https://schema.org',

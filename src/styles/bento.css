@@ -1,0 +1,80 @@
+/* Bento's page follows the app's own design system: desk, ink, white cards,
+   tangerine plastic, lime for fills only, and a rounded heavy typeface. */
+:root{--desk:#ECEBF2;--surface:#FFFFFF;--control:#F1F0F6;--ink:#1C1B29;--ink2:#5E5D72;--line:#B9BBCB;--dash:#A9ABBD;--link:#5B47C4;--card-shadow:0 1px 0 rgba(28,27,41,.08);--lime:#C6F432;--plastic:#FF7A1A;--on-fill:#14151B}
+@media (prefers-color-scheme: dark){
+  :root{--desk:#14151B;--surface:#262733;--control:#2E2F3B;--ink:#F4F3F8;--ink2:#A3A3B5;--line:#3A3B4A;--dash:#5A5B6E;--link:#C4B5FF;--card-shadow:none}
+}
+html,body{margin:0;overflow-wrap:break-word;background:var(--desk);color:var(--ink);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+#support a,footer a{display:inline-flex;align-items:center;min-height:44px}
+summary::-webkit-details-marker{display:none}
+nav a{display:inline-flex;align-items:center;min-height:44px}
+a{overflow-wrap:anywhere;color:var(--link);text-decoration:underline;text-underline-offset:3px}
+a:hover{color:var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:6px}
+
+.bn{font-family:ui-rounded,'SF Pro Rounded','Nunito',system-ui,-apple-system,sans-serif;font-size:18px;font-weight:600;line-height:1.55;min-height:100vh;overflow-x:clip}
+.bn-wrap{max-width:1080px;margin:0 auto;padding-left:clamp(20px,4vw,48px);padding-right:clamp(20px,4vw,48px)}
+.bn h1,.bn section :is(h2,h3,p){margin:0}
+.bn h1,.bn section :is(h2,h3){font-weight:900;letter-spacing:-0.02em;text-wrap:balance}
+.bn section h2{font-size:clamp(32px,4.6vw,56px);line-height:1.05}
+.bn section h3{font-size:21px;line-height:1.2;letter-spacing:-0.01em}
+.bn-body{color:var(--ink2);text-wrap:pretty}
+.bn-num{font-variant-numeric:tabular-nums}
+
+/* Hero */
+.bn-hero{padding-top:clamp(32px,5vw,72px);display:grid;gap:clamp(18px,2.4vw,28px);justify-items:start}
+.bn-name{display:flex;align-items:center;gap:12px;font-weight:900;font-size:18px}
+.bn-name img{width:48px;height:48px;border-radius:11px}
+.bn h1{font-size:clamp(46px,8.6vw,116px);line-height:.96;letter-spacing:-0.035em}
+/* Lime is a fill, never text: the word sits on it in the dark ink the app uses on lime. */
+.bn-magic{display:inline-block;padding:0 .14em .04em;margin-left:-.14em;border-radius:.2em;background:var(--lime);color:var(--on-fill);transform:rotate(-1.5deg)}
+.bn-lede{max-width:56ch;font-size:clamp(18px,1.9vw,22px);color:var(--ink2);text-wrap:pretty}
+.bn-buy{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.bn-store{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:800;font-size:16px;user-select:none}
+.bn-store[data-appstore=pending]{border:2px dashed var(--dash);color:var(--ink);cursor:not-allowed}
+.bn-store[data-appstore=pending] i{width:8px;height:8px;border-radius:50%;background:var(--plastic)}
+.bn-store[data-appstore=live]{background:var(--lime);color:var(--on-fill);text-decoration:none}
+.bn-price{font-weight:800;font-size:16px}
+.bn-price .bn-quiet{color:var(--ink2);font-weight:600}
+
+/* Screenshots: nothing shows until the files exist in src/assets/apps/bento. */
+.bn-main{display:block;width:100%;height:auto;border-radius:clamp(10px,1.6vw,18px)}
+.bn-shots{padding-top:clamp(28px,4vw,48px);display:grid;gap:clamp(10px,1.6vw,18px)}
+.bn-thumbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:clamp(8px,1.4vw,14px)}
+.bn-thumb{padding:0;border:0;background:none;border-radius:10px;cursor:zoom-in;overflow:hidden;transition:transform .15s}
+.bn-thumb:hover{transform:translateY(-2px)}
+.bn-thumb img{display:block;width:100%;height:auto;border-radius:10px}
+
+/* Sections */
+.bn-sec{padding-top:clamp(56px,8vw,112px);display:grid;gap:clamp(24px,3.6vw,44px)}
+.bn-head{display:grid;gap:14px;max-width:62ch}
+.bn-steps{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:clamp(12px,1.6vw,20px)}
+.bn-steps li,.bn-feats li{display:grid;gap:8px;align-content:start;padding:22px;border-radius:22px;background:var(--surface);box-shadow:var(--card-shadow)}
+.bn-count{font-weight:900;font-size:44px;line-height:1;letter-spacing:-0.03em}
+.bn-steps p,.bn-feats p{font-size:16px;line-height:1.5;color:var(--ink2);text-wrap:pretty}
+
+/* The plastic band: tangerine is only ever the tray. */
+.bn-band{margin-top:clamp(56px,8vw,112px);background:var(--plastic);color:var(--on-fill)}
+.bn-band .bn-wrap{padding-top:clamp(48px,7vw,96px);padding-bottom:clamp(48px,7vw,96px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px clamp(32px,6vw,80px);align-items:start}
+.bn-order{margin:0;padding:0;list-style:none;display:grid;gap:0;counter-reset:o}
+.bn-order li{counter-increment:o;display:grid;grid-template-columns:2ch 1fr;gap:12px;padding:14px 0;border-top:2px solid rgba(20,21,27,.22);font-weight:700}
+.bn-order li::before{content:counter(o);font-weight:900;font-variant-numeric:tabular-nums}
+.bn-band p{font-weight:700}
+
+/* Features: each one carries a sticker in a thing colour, tilted like the app's. */
+.bn-feats{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:clamp(12px,1.6vw,20px)}
+.bn-sticker{justify-self:start;padding:5px 10px;border-radius:9px;background:var(--c);color:#1B1B22;font-weight:900;font-size:15px;line-height:1.2;transform:rotate(var(--t))}
+.bn-feats li{gap:12px}
+
+.bn-needs{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.bn-needs li{padding:8px 14px;border-radius:999px;background:var(--control);font-size:15px;font-weight:800}
+
+.bn-help{border-top:2px solid var(--ink);padding-top:clamp(32px,5vw,56px);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 24px}
+.bn-help a{font-size:clamp(18px,2vw,24px);font-weight:800}
+.bn-policy{padding-top:clamp(32px,5vw,56px);padding-bottom:clamp(64px,8vw,112px)}
+.bn-policy details{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bn-policy summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;font-weight:800;font-size:17px}
+.bn-policy .bn-text{padding:8px 0 48px;max-width:70ch;display:grid;gap:14px;font-size:17px;color:var(--ink2)}
+.bn .bn-policy h2{font-size:clamp(28px,3.4vw,40px);color:var(--ink)}
+.bn .bn-policy h3{margin-top:24px;color:var(--ink)}

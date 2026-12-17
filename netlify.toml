@@ -14,6 +14,11 @@
 # Serve each app page with a trailing slash too (200, not a redirect), in case
 # a store listing has the URL on file that way.
 [[redirects]]
+  from = "/bento/"
+  to = "/bento.html"
+  status = 200
+
+[[redirects]]
   from = "/breathebody/"
   to = "/breathebody.html"
   status = 200

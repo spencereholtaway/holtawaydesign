@@ -1,0 +1,267 @@
+---
+import Base from '../layouts/Base.astro';
+import Lightbox from '../components/Lightbox.astro';
+import PrivacyScript from '../components/PrivacyScript.astro';
+import Shot from '../components/Shot.astro';
+import AppFooter from '../components/AppFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import AppFaq from '../components/AppFaq.astro';
+import { appSchema, faqSchema, type Faq } from '../data/seo';
+import css from '../styles/bento.css?raw';
+
+// Replace null with the "https://apps.apple.com/..." link when Bento goes live.
+const store: string | null = null;
+const price = '$9.99';
+
+const description =
+  'Bento is a Mac app that designs 3D printed drawer organizer trays. Add the things that live in your drawer and it lays out a tray with a pocket for each one, ready for your slicer. No CAD.';
+
+// Screenshots fill in on their own once the files are added to src/assets/apps/bento:
+// icon.(png|webp) beside the name, 01 as the large picture, 02 onwards as the row under it.
+// Until then the page is text only. `label` is the short caption; `alt` describes the picture.
+const SHOTS = [
+  { name: 'bento/01', label: 'Automagical 3D printed trays', alt: 'Automagical 3D printed trays. The Bento window showing the plan of an orange tray with a pocket for each thing.' },
+  { name: 'bento/02', label: 'Add your things', alt: 'Add your things. The Add a thing list, with batteries, cards and other measured things to pick from.' },
+  { name: 'bento/03', label: 'Change anything', alt: 'Change anything. A pocket’s edge being dragged while the rest of the tray makes room.' },
+  { name: 'bento/04', label: 'Make it yours', alt: 'Make it yours. Tray style, with walls, corners, floor curve and rounded tops.' },
+  { name: 'bento/05', label: 'See it, then print it', alt: 'See it, then print it. The tray in 3D beside the print settings, with Export 3MF.' },
+];
+const files = Object.keys(import.meta.glob('../assets/apps/bento/*.{png,jpg,jpeg,webp}'));
+const has = (name: string) => files.some((f) => f.replace(/\.[a-z]+$/, '').endsWith(`/apps/${name}`));
+const shots = SHOTS.filter((s) => has(s.name));
+const hasIcon = has('bento/icon');
+
+const steps = [
+  { title: 'Measure the drawer', body: 'Type in its width, depth and height. Bento leaves a little room all round, so the tray drops in and the drawer still closes.' },
+  { title: 'Add your things', body: 'Pick from 57 measured things, from AA batteries and SD cards to spice jars and coins, or add anything else with its own size.' },
+  { title: 'Move things around', body: 'Each thing gets a pocket that fits it. Drag pockets, edges and dividers where you want them, and the rest of the tray makes room.' },
+  { title: 'Print it', body: 'Look at the tray in 3D, then export a 3MF or STL file and open it in your slicer.' },
+];
+
+// Sticker colours and tilts are the app's thing colours, in the order it hands them out.
+const features = [
+  { c: '#FF6B4A', t: '-2deg', tag: '4 × AA', title: 'Pockets that fit', body: 'Every pocket is sized to its thing, with the clearance you choose. Ask for a set, like 10 AA batteries in two rows, and Bento works out the pocket.' },
+  { c: '#FFC53D', t: '1.5deg', tag: 'Spare', title: 'Compartments for the rest', body: 'Leftover space becomes open compartments. Choose how many, split or join them, and drag the dividers between them.' },
+  { c: '#33C9A0', t: '-1deg', tag: 'Scissors', title: 'Names in the floor', body: 'Cut a name into the floor of any pocket or compartment, so everything has a place to go back to.' },
+  { c: '#5AA6FF', t: '2deg', tag: 'Walls 1.6', title: 'Your style', body: 'Set the walls, the dividers and the corners. Curve the floors into scoops that are easy to pick things out of, and round the tops of the walls.' },
+  { c: '#A68CFF', t: '-1.5deg', tag: '2 pieces', title: 'Bigger than your printer', body: 'Pick your printer from 34 popular models, or type in its bed size. A tray that’s too big is split into pieces that fit the bed and sit flush in the drawer.' },
+  { c: '#FF7EB3', t: '1deg', tag: '3MF', title: 'See it before you print', body: 'The Print view shows the tray in 3D, with how many pieces it is and roughly what it weighs. Then export a 3MF or STL file.' },
+];
+
+const faqs: Faq[] = [
+  {
+    q: 'What is Bento?',
+    a: 'A Mac app that designs trays to organize a drawer, for you to print on your own 3D printer. You tell it the size of the drawer and what goes in it, and it lays out a tray with a pocket for each thing.',
+  },
+  {
+    q: 'Do I need to know CAD or 3D modelling?',
+    a: 'No. You work on a flat plan of the tray, drawn to the millimetre, and drag things where you want them. Bento builds the 3D model from the plan.',
+  },
+  {
+    q: 'Which 3D printers does Bento work with?',
+    a: 'Any printer whose slicer opens 3MF or STL files, which is nearly all of them. Bento knows the bed sizes of 34 popular printers from Bambu Lab, Prusa, Creality, Elegoo, Anycubic, Sovol, QIDI and FlashForge, and you can type in the bed size of any other.',
+  },
+  {
+    q: 'What if my drawer is bigger than my printer’s bed?',
+    a: 'Turn on Split to fit my printer. Bento cuts the tray into pieces that each fit the bed. The pieces sit flush against each other in the drawer.',
+  },
+  {
+    q: 'Is Bento a Gridfinity generator?',
+    a: 'No. Gridfinity is a system of standard bins on a fixed grid. Bento makes one custom tray for one drawer, with each pocket sized to the thing that goes in it.',
+  },
+  {
+    q: 'What can I put in a tray?',
+    a: 'Anything you can measure. Bento comes with 57 measured things, including batteries, bank and SD cards, spice jars, coffee pods, pencils, hex bits, fuses, bobbins and coins. For anything else, type in a name and its width, depth and height.',
+  },
+  {
+    q: 'Can I work in inches?',
+    a: 'Yes. Choose millimetres or inches in Settings and every size in the app follows.',
+  },
+  {
+    q: 'Is there a subscription?',
+    a: `No. Bento costs ${price} once. There’s no subscription, no account and nothing more to buy, and it works without an internet connection.`,
+  },
+];
+
+const ink = 'var(--ink)';
+---
+
+<Base
+  title="Bento — automagical 3D printed drawer organizer trays for Mac"
+  description={description}
+  path="/bento"
+  fonts="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap"
+  css={css}
+  og={shots.length ? 'bento/01' : undefined}
+  themeColor="#ECEBF2"
+  schema={[
+    appSchema(null, {
+      name: 'Bento: 3D Printed Organizers',
+      path: '/bento',
+      description,
+      type: ['SoftwareApplication'],
+      category: 'DesignApplication',
+      os: 'macOS',
+      store,
+      price,
+      features: [
+        'Designs custom 3D printed drawer organizer trays without CAD',
+        'A pocket sized to each thing, from 57 measured things or your own sizes',
+        'Drag any pocket, edge or divider and the layout makes room',
+        'Open compartments with dividers you can move, split and join',
+        'Names cut into the floor of pockets and compartments',
+        'Adjustable walls, corners, scooped floors and rounded wall tops',
+        'Splits a tray bigger than the print bed into pieces that fit',
+        '3D preview with piece count and rough weight',
+        'Exports 3MF and STL for any slicer',
+        'Millimetres or inches',
+        'No subscription, no account, no tracking',
+      ],
+      keywords: ['3D printed drawer organizer', 'custom drawer organizer generator', 'drawer tray 3D print', 'drawer insert designer', '3D printing app for Mac', 'Gridfinity alternative', '3MF tray generator', 'desk drawer organizer STL'],
+    }),
+    faqSchema(faqs),
+  ]}
+>
+  <div class="bn">
+    <SiteHeader maxWidth={1080} background="color-mix(in srgb, var(--desk) 92%, transparent)" border="var(--line)" color={ink} accent="var(--plastic)" link={ink} weight={900} />
+
+    <section data-screen-label="Hero" class="bn-wrap bn-hero">
+      <p class="bn-name">
+        {hasIcon && <Shot name="bento/icon" alt="" widths={[96, 192]} sizes="48px" eager />}
+        <span>Bento</span>
+      </p>
+      <h1><span class="bn-magic">Automagical</span> 3D printed trays</h1>
+      <p class="bn-lede">Tell Bento what lives in your drawer. It lays out a tray with a pocket for every thing, sized to the millimetre, and gives your 3D printer a file that’s ready to print. No CAD.</p>
+      <div class="bn-buy">
+        {
+          store ? (
+            <a href={store} data-appstore="live" class="bn-store">Download on the Mac App Store</a>
+          ) : (
+            <span data-appstore="pending" aria-disabled="true" class="bn-store">
+              <i aria-hidden="true" />
+              Coming soon to the Mac App Store
+            </span>
+          )
+        }
+        <p class="bn-price"><span class="bn-num">{price}</span> once. <span class="bn-quiet">No subscription.</span></p>
+      </div>
+    </section>
+
+    {
+      shots.length > 0 && (
+        <section data-section="Screenshots" data-screen-label="Screenshots" class="bn-wrap bn-shots">
+          <button type="button" class="bn-thumb" data-thumb aria-label={`View screenshot 1 of ${shots.length}: ${shots[0].label}`}>
+            <Shot name={shots[0].name} alt={shots[0].alt} widths={[640, 960, 1400, 2000]} sizes="(max-width: 1080px) calc(100vw - 40px), 984px" eager class="bn-main" />
+          </button>
+          {shots.length > 1 && (
+            <div class="bn-thumbs">
+              {shots.slice(1).map((s, i) => (
+                <button type="button" class="bn-thumb" data-thumb aria-label={`View screenshot ${i + 2} of ${shots.length}: ${s.label}`}>
+                  <Shot name={s.name} alt="" widths={[240, 480, 720]} sizes="(max-width: 740px) 45vw, 240px" />
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      )
+    }
+
+    <section data-section="How it works" data-screen-label="How it works" class="bn-wrap bn-sec">
+      <div class="bn-head">
+        <h2>From a messy drawer to a printed tray</h2>
+        <p class="bn-body">Organizer trays from a shop never quite fit the drawer, or the things in it. Bento makes one tray for one drawer, with a place for each thing you keep there.</p>
+      </div>
+      <ol class="bn-steps">
+        {steps.map((s, i) => (
+          <li>
+            <span class="bn-count bn-num" aria-hidden="true">{i + 1}</span>
+            <h3>{s.title}</h3>
+            <p>{s.body}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section data-section="Automagical" data-screen-label="Automagical" class="bn-band">
+      <div class="bn-wrap">
+        <div style="display:grid; gap:14px">
+          <h2>Change anything. The tray works it out.</h2>
+          <p>Move a pocket, drag an edge, add six more batteries or make the whole tray smaller, in any order. Bento does the nearest thing that fits, the same way every time, and tells you what it changed, with Undo.</p>
+        </div>
+        <ol class="bn-order" aria-label="What gives way, in order">
+          <li>Empty space gives way first.</li>
+          <li>Then the spare room around your things.</li>
+          <li>A set gives up a thing or two only where that helps.</li>
+          <li>The tray grows when it needs to, as far as the drawer.</li>
+          <li>If something really can’t fit, Bento says what’s in the way.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section data-section="Features" data-screen-label="Features" class="bn-wrap bn-sec">
+      <div class="bn-head">
+        <h2>A place for every thing</h2>
+        <p class="bn-body">Shrink the tray to the smallest tidy size, or fill the whole drawer with one click. Then make it yours.</p>
+      </div>
+      <ul class="bn-feats">
+        {features.map((f) => (
+          <li>
+            <span class="bn-sticker" style={`--c:${f.c}; --t:${f.t}`} aria-hidden="true">{f.tag}</span>
+            <h3>{f.title}</h3>
+            <p>{f.body}</p>
+          </li>
+        ))}
+      </ul>
+      <ul class="bn-needs" aria-label="Good to have">
+        <li>macOS 27.2 or later</li>
+        <li>Millimetres or inches</li>
+        <li>Light and dark</li>
+        <li>Trays saved in iCloud Drive</li>
+        <li>No account, no network</li>
+      </ul>
+    </section>
+
+    <AppFaq faqs={faqs} maxWidth={1080} ink={ink} body="var(--ink2)" rule="var(--line)" link="var(--link)" headingStyle="font-weight:900; letter-spacing:-0.02em" questionStyle="font-weight:900; font-size:19px" />
+
+    <section id="support" data-section="Support" data-screen-label="Support" class="bn-wrap">
+      <div class="bn-help">
+        <h2>Need help? E-mail me.</h2>
+        <a href="mailto:spencer@holtawaydesign.com">spencer@holtawaydesign.com</a>
+      </div>
+    </section>
+
+    <section id="privacy" data-section="Privacy" data-screen-label="Privacy Policy" class="bn-wrap bn-policy">
+      <details>
+        <summary>View privacy policy<span aria-hidden="true" style="font-size:24px; font-weight:600">+</span></summary>
+        <div class="bn-text">
+          <h2>Bento Privacy Policy</h2>
+          <p><strong>Last updated: December 17, 2026</strong></p>
+          <p>Bento is a Mac app made by Spencer Holtaway. This policy explains what the app does with your information. The short version: it collects nothing.</p>
+          <h3>What Bento collects</h3>
+          <p>Nothing. Bento does not collect, share or sell any personal information. It has no accounts, no analytics, no advertising and no third-party tracking. The app itself does not connect to any server.</p>
+          <h3>Your trays</h3>
+          <p>The trays you design are files. If iCloud Drive is turned on, they are kept in the Bento folder of your own iCloud Drive, so they are on your other devices too. Apple stores and syncs them under its own privacy policy, and we can't see them: <a href="https://www.apple.com/legal/privacy/">https://www.apple.com/legal/privacy/</a>. If iCloud Drive is off, they are kept only on your Mac. You can delete a tray at any time, in the app or in Finder.</p>
+          <h3>Files you choose</h3>
+          <p>When you export a tray for printing, Bento writes the 3MF or STL files to the place you pick. When you open or import a tray from somewhere else, it reads the file you pick. It can't see any other files.</p>
+          <h3>What stays on your Mac</h3>
+          <p>Your settings, such as millimetres or inches, your printer and the defaults for new trays, are saved on your Mac inside the app's own storage. They are never sent anywhere.</p>
+          <h3>Information Apple provides</h3>
+          <p>If you agree to share diagnostics with app developers in your Mac's settings, Apple may show us anonymous crash and usage reports for the app. We receive nothing that identifies you.</p>
+          <h3>Children</h3>
+          <p>Bento does not collect information from anyone, including children.</p>
+          <h3>Changes</h3>
+          <p>If this policy changes, the new version will be posted on this page with a new date.</p>
+          <h3>Contact</h3>
+          <p>Spencer Holtaway<br /><strong><a href="mailto:spencer@holtawaydesign.com">spencer@holtawaydesign.com</a></strong></p>
+        </div>
+      </details>
+    </section>
+
+    <AppFooter maxWidth={1080} color="var(--ink2)" ink={ink} border="1px solid var(--line)">
+      <span>Bento</span>
+      <span>Made by <a href="/">Spencer Holtaway</a></span>
+    </AppFooter>
+  </div>
+  {shots.length > 0 && <Lightbox sizes="(max-width: 1400px) 80vw, 1120px" shots={shots.map(({ name, alt }) => ({ name, alt }))} />}
+  <PrivacyScript />
+</Base>
