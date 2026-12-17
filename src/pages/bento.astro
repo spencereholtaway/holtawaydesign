@@ -14,17 +14,17 @@ const store: string | null = null;
 const price = '$9.99';
 
 const description =
-  'Bento is a Mac app that designs 3D printed drawer organizer trays. Add the things that live in your drawer and it lays out a tray with a pocket for each one, ready for your slicer. No CAD.';
+  'Bento is a Mac app that designs 3D printed drawer organizer trays without any CAD. Add the things that live in your drawer and it lays out a tray with a pocket for each one, ready for your slicer.';
 
 // Screenshots fill in on their own once the files are added to src/assets/apps/bento:
 // icon.(png|webp) beside the name, 01 as the large picture, 02 onwards as the row under it.
 // Until then the page is text only. `label` is the short caption; `alt` describes the picture.
 const SHOTS = [
   { name: 'bento/01', label: 'Automagical 3D printed trays', alt: 'Automagical 3D printed trays. The Bento window showing the plan of an orange tray with a pocket for each thing.' },
-  { name: 'bento/02', label: 'Add your things', alt: 'Add your things. The Add a thing list, with batteries, cards and other common things to pick from.' },
-  { name: 'bento/03', label: 'Change anything', alt: 'Change anything. A pocket’s edge being dragged while the rest of the tray makes room.' },
+  { name: 'bento/02', label: 'A pocket for every little thing', alt: 'A pocket for every little thing. The Add a thing list, with batteries, cards and other common things to pick from.' },
+  { name: 'bento/03', label: 'Change anything and the tray keeps up', alt: 'Change anything and the tray keeps up. A pocket’s edge being dragged while the rest of the tray makes room.' },
   { name: 'bento/04', label: 'Make it yours', alt: 'Make it yours. Tray style, with walls, corners, floor curve and rounded tops.' },
-  { name: 'bento/05', label: 'See it, then print it', alt: 'See it, then print it. The tray in 3D beside the print settings, with Export 3MF.' },
+  { name: 'bento/05', label: 'See it, then send it to your slicer', alt: 'See it, then send it to your slicer. The tray in 3D beside the print settings, with Export 3MF.' },
 ];
 const files = Object.keys(import.meta.glob('../assets/apps/bento/*.{png,jpg,jpeg,webp}'));
 const has = (name: string) => files.some((f) => f.replace(/\.[a-z]+$/, '').endsWith(`/apps/${name}`));
@@ -63,7 +63,7 @@ const faqs: Faq[] = [
   },
   {
     q: 'What if my drawer is bigger than my printer’s bed?',
-    a: 'Turn on Split to fit my printer. Bento cuts the tray into pieces that each fit the bed. The pieces sit flush against each other in the drawer.',
+    a: 'Turn on Split to fit my printer and Bento cuts the tray into pieces that each fit the bed and sit flush against each other in the drawer.',
   },
   {
     q: 'What can I put in a tray?',
@@ -75,7 +75,7 @@ const faqs: Faq[] = [
   },
   {
     q: 'Is there a subscription?',
-    a: `No. Bento costs ${price} once. There’s no subscription, no account and nothing more to buy, and it works without an internet connection.`,
+    a: `No. Bento costs ${price} once, with no account and nothing more to buy, and it works without an internet connection.`,
   },
 ];
 
@@ -127,7 +127,7 @@ const ink = 'var(--ink)';
         <span>Bento</span>
       </p>
       <h1><span class="bn-magic">Automagical</span> 3D printed trays</h1>
-      <p class="bn-lede">Tell Bento what lives in your drawer. It lays out a tray with a pocket for every thing, sized to the millimetre, and gives your 3D printer a file that’s ready to print. No CAD.</p>
+      <p class="bn-lede">Tell Bento what lives in your drawer and it lays out a tray with a pocket for every little thing, sized to the millimetre and ready for your 3D printer, with no CAD to learn.</p>
       <div class="bn-buy">
         {
           store ? (
@@ -139,7 +139,7 @@ const ink = 'var(--ink)';
             </span>
           )
         }
-        <p class="bn-price"><span class="bn-num">{price}</span> once. <span class="bn-quiet">No subscription.</span></p>
+        <p class="bn-price"><span class="bn-num">{price}</span> once, <span class="bn-quiet">with no subscription</span></p>
       </div>
     </section>
 
@@ -165,7 +165,7 @@ const ink = 'var(--ink)';
     <section data-section="How it works" data-screen-label="How it works" class="bn-wrap bn-sec">
       <div class="bn-head">
         <h2>From a messy drawer to a printed tray</h2>
-        <p class="bn-body">Organizer trays from a shop never quite fit the drawer, or the things in it. Bento makes one tray for one drawer, with a place for each thing you keep there.</p>
+        <p class="bn-body">Organizer trays from a shop never quite fit the drawer or the things in it, so Bento makes one tray for one drawer, with a place for each thing you keep there.</p>
       </div>
       <ol class="bn-steps">
         {steps.map((s, i) => (
@@ -181,7 +181,7 @@ const ink = 'var(--ink)';
     <section data-section="Automagical" data-screen-label="Automagical" class="bn-band">
       <div class="bn-wrap">
         <div style="display:grid; gap:14px">
-          <h2>Change anything. The tray works it out.</h2>
+          <h2>Change anything and the tray keeps up</h2>
           <p>Move a pocket, drag an edge, add six more batteries or make the whole tray smaller, in any order. Bento does the nearest thing that fits, the same way every time, and tells you what it changed, with Undo.</p>
         </div>
         <ol class="bn-order" aria-label="What gives way, in order">
@@ -196,8 +196,8 @@ const ink = 'var(--ink)';
 
     <section data-section="Features" data-screen-label="Features" class="bn-wrap bn-sec">
       <div class="bn-head">
-        <h2>A place for every thing</h2>
-        <p class="bn-body">Shrink the tray to the smallest tidy size with one click. Then make it yours.</p>
+        <h2>A pocket for every little thing</h2>
+        <p class="bn-body">One click shrinks the tray to the smallest tidy size, and everything about it is yours to change.</p>
       </div>
       <ul class="bn-feats">
         {features.map((f) => (
@@ -232,9 +232,9 @@ const ink = 'var(--ink)';
         <div class="bn-text">
           <h2>Bento Privacy Policy</h2>
           <p><strong>Last updated: December 17, 2026</strong></p>
-          <p>Bento is a Mac app made by Spencer Holtaway. This policy explains what the app does with your information. The short version: it collects nothing.</p>
+          <p>Bento is a Mac app made by Spencer Holtaway. This policy explains what the app does with your information, and the app collects none.</p>
           <h3>What Bento collects</h3>
-          <p>Nothing. Bento does not collect, share or sell any personal information. It has no accounts, no analytics, no advertising and no third-party tracking. The app itself does not connect to any server.</p>
+          <p>Bento does not collect, share or sell any personal information. It has no accounts, no analytics, no advertising and no third-party tracking. The app itself does not connect to any server.</p>
           <h3>Your trays</h3>
           <p>The trays you design are files. If iCloud Drive is turned on, they are kept in the Bento folder of your own iCloud Drive, so they are on your other devices too. Apple stores and syncs them under its own privacy policy, and we can't see them: <a href="https://www.apple.com/legal/privacy/">https://www.apple.com/legal/privacy/</a>. If iCloud Drive is off, they are kept only on your Mac. You can delete a tray at any time, in the app or in Finder.</p>
           <h3>Files you choose</h3>
