@@ -872,6 +872,15 @@ const wrap = "max-width:1080px; margin:0 auto; padding-left:clamp(20px,4vw,48px)
         });
       }
 
+      // ---- Safari zooms the page on a pinch (two thumbs down at once) and pans it on a
+      // drag, even with touch-action set. Over the plates, a touch only ever plays.
+      stage.addEventListener('touchstart', function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+      stage.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) {
+        stage.addEventListener(t, function (e) { e.preventDefault(); });
+      });
+      stage.addEventListener('dblclick', function (e) { e.preventDefault(); });
+
       // ---- Hide and show, like the app's hide key and corner tabs.
       function setHidden(hidden, focusSelector) {
         if (hidden) { stage.setAttribute('data-hidden', ''); allOff(); }
