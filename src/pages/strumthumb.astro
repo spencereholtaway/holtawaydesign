@@ -1,0 +1,895 @@
+---
+import Base from '../layouts/Base.astro';
+import Lightbox from '../components/Lightbox.astro';
+import PrivacyScript from '../components/PrivacyScript.astro';
+import Shot from '../components/Shot.astro';
+import AppFooter from '../components/AppFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import AppFaq from '../components/AppFaq.astro';
+import { appSchema, faqSchema, type Faq } from '../data/seo';
+import css from '../styles/strumthumb.css?raw';
+
+const description =
+  'StrumThumb puts a chord wheel and a set of strings on the touchscreen of your MacBook Pro, ergonomically placed in the bottom corners. Pick a chord, strum it, and play it into Logic Pro, GarageBand or any DAW.';
+
+// The app's colours: the pad colours, and the wheel's moods (how a chord's notes move
+// from the one you're playing, worked out from the app's voicing).
+const C = { ember: '#FF5A36', amber: '#FFB020', lime: '#B6E830', cyan: '#35C8FF', blue: '#5B8CFF', violet: '#A974FF', pink: '#FF5FA8' };
+const moods = [
+  { c: '#FFE066', label: 'A big step up' },
+  { c: '#FFB020', label: 'Up' },
+  { c: '#C9C9CF', label: 'Level' },
+  { c: '#5B8CFF', label: 'Down' },
+  { c: '#4A4FE0', label: 'A big step down' },
+];
+
+const shots = [
+  { name: 'strumthumb/01', label: 'Strum chords for your touchscreen MacBook Pro', alt: 'Strum chords for your touchscreen MacBook Pro. Chords and strings positioned ergonomically for MacBook Pro. The chord wheel sits in the bottom-left corner of the screen and the strings in the bottom-right, over a music app, with A minor playing.' },
+  { name: 'strumthumb/02', label: 'Strum with your thumb', alt: 'Strum with your thumb. Ergonomically placed for playing on your touchscreen MacBook Pro. A close view of the chord wheel with F minor touched, and the strings showing its notes.' },
+  { name: 'strumthumb/03', label: 'Every chord in one tap', alt: 'Every chord in one tap. 24 chords, five flavours. The chord wheel with the Dorian key on, beside a list of each flavour and its feel, from happy, bright and poppy to dramatic.' },
+  { name: 'strumthumb/04', label: 'Make the strings yours', alt: 'Make the strings yours. Chord, pentatonic or blues, on 8 or 16 strings. The strings with their menu open to choose what they play.' },
+  { name: 'strumthumb/05', label: 'Works with your DAW', alt: 'Works with your DAW. Pick StrumThumb as the MIDI input and hit record. A track’s MIDI input menu with StrumThumb selected.' },
+];
+
+const features = [
+  { c: C.amber, title: 'Every chord on one wheel', body: 'All twelve major chords round the outside, each one’s relative minor just inside it, in the order of the circle of fifths. Touch a chord to play it, or slide to the next without lifting.' },
+  { c: C.cyan, title: 'Chords that glide', body: 'Each chord is played in the shape whose notes move least from the last one, so changes sound smooth instead of jumping up and down the keyboard.' },
+  { c: C.pink, title: 'Colours that suggest', body: 'The wheel lights every chord by where its notes will go from the one you’re playing: warm for up, blue for down. Chords too far away to sound good next stay grey.' },
+  { c: C.violet, title: 'Strum it', body: 'The strings carry on up from the chord you’re holding. Swipe faster to play louder. Switch them to a pentatonic or blues scale for melodies with no wrong notes, on 8 or 16 strings.' },
+  { c: C.lime, title: 'Five flavours', body: 'Mixolydian, Dorian and Harmonic Minor keys curve over the wheel. Turn one on and its chords become 7ths and 6ths, from happy and bright to dramatic.' },
+  { c: C.ember, title: 'Harp built in', body: 'No music app open? Turn on Play Built-in Sound and the strings and wheel play your Mac’s own harp instead of sending MIDI.' },
+];
+
+const daws = ['Logic Pro', 'GarageBand', 'Ableton Live', 'Bitwig Studio', 'FL Studio', 'Reaper'];
+
+const faqs: Faq[] = [
+  {
+    q: 'What is StrumThumb?',
+    a: 'A Mac app that puts a chord wheel and a set of strings on the touchscreen of your MacBook Pro. They sit in the bottom corners of the screen, over whatever music app you have open, and send what you play to it as MIDI.',
+  },
+  {
+    q: 'Do I need to know music theory?',
+    a: 'No. Chords next to each other on the wheel share most of their notes, so they sound good together, and the wheel colours the rest by how they’ll move from the chord you’re playing. The strings follow the chord, so whatever you strum fits.',
+  },
+  {
+    q: 'Does StrumThumb make sound on its own?',
+    a: 'It can. StrumThumb is a MIDI controller first: it sends notes, and your DAW or instrument makes the sound. With no music app open, turn on Play Built-in Sound and it plays your Mac’s own harp. While that’s on, no MIDI is sent.',
+  },
+  {
+    q: 'How do I use StrumThumb with my DAW?',
+    a: 'Your music app sees StrumThumb as a MIDI keyboard, so there’s nothing to install. Open the app’s MIDI settings, find the input named StrumThumb and turn it on, then select a track with an instrument on it: a piano, a pad or strings. Many apps, including Logic Pro and GarageBand, listen to every MIDI input already.',
+  },
+  {
+    q: 'How does velocity work on a touchscreen?',
+    a: 'The screen can’t feel how hard you press, so the strings take velocity from how fast you swipe across them: a slow strum is soft and a quick one is loud. Chords on the wheel play at one steady velocity.',
+  },
+  {
+    q: 'Can I use StrumThumb without a touchscreen?',
+    a: 'Yes. Everything works with a trackpad or mouse too: click a chord, then drag across the strings.',
+  },
+  {
+    q: 'Will the wheel and strings get in the way of my DAW?',
+    a: 'They only cover the bottom corners, and they never take keyboard focus from your DAW. One tap on the hide key, or Control-Option-C, hides them.',
+  },
+];
+
+// The plates, in the app's own points (PlateView, ChordWheelView, ArcKeyView). The left plate
+// is the wheel under Latch and Sustain; the right is the strings well under the readout.
+const W = 383;
+const R = 176, WCX = 16 + R, WCY = 12 + 32 + 10 + 50 + R;
+const LH = WCY + R + 16 + 1;
+const RH = 12 + 32 + 10 + 352 + 16 + 1;
+const f2 = (n: number) => n.toFixed(2);
+const pt = (r: number, a: number) => `${f2(WCX + r * Math.cos(a))} ${f2(WCY + r * Math.sin(a))}`;
+const ring = (r0: number, r1: number, a0: number, a1: number, g: number) =>
+  `M${pt(r1, a0 + g / 2 / r1)}A${r1} ${r1} 0 0 1 ${pt(r1, a1 - g / 2 / r1)}L${pt(r0, a1 - g / 2 / r0)}A${r0} ${r0} 0 0 0 ${pt(r0, a0 + g / 2 / r0)}Z`;
+const majorNames = ['C', 'G', 'D', 'A', 'E', 'B', 'F♯', 'D♭', 'A♭', 'E♭', 'B♭', 'F'];
+const minorNames = ['Am', 'Em', 'Bm', 'F♯m', 'C♯m', 'G♯m', 'D♯m', 'B♭m', 'Fm', 'Cm', 'Gm', 'Dm'];
+const spoken = (s: string) => s.replace('♯', ' sharp').replace('♭', ' flat');
+const half = Math.PI / 12;
+const slots = Array.from({ length: 24 }, (_, i) => {
+  const minor = i >= 12;
+  const [b0, b1] = minor ? [0.33, 0.645] : [0.665, 1.0];
+  const r0 = b0 * R, r1 = b1 * R, rm = (r0 + r1) / 2;
+  const mid = -Math.PI / 2 + (i % 12) * (Math.PI / 6);
+  const name = minor ? minorNames[i % 12] : majorNames[i];
+  return {
+    d: ring(r0, r1, mid - half, mid + half, 3),
+    x: f2(WCX + rm * Math.cos(mid)), y: f2(WCY + rm * Math.sin(mid)),
+    name,
+    aria: minor ? `${spoken(name.slice(0, -1))} minor` : `${spoken(name)} major`,
+  };
+});
+// ArcKeyMetrics: 40 deep, 10 clear of the wheel, spanning 104°, 4 between keys.
+const inner = R + 10, outer = inner + 40, middle = (inner + outer) / 2;
+const span = (104 * Math.PI) / 180, each = span / 3;
+const arcKeys = [
+  ['mixolydian', 'Mixolydian'],
+  ['dorian', 'Dorian'],
+  ['harmonicMinor', 'Harmonic'],
+].map(([id, title], i) => {
+  const start = -Math.PI / 2 - span / 2 + i * each, end = start + each, midA = (start + end) / 2;
+  const rt = middle - 4.2;
+  // Barlow Semi Condensed SemiBold, uppercase, in ems, plus .08 em tracking.
+  const L = title.toUpperCase().split('').reduce((t, c) => t + (({ I: 0.24, M: 0.74, W: 0.8 } as Record<string, number>)[c] ?? 0.53) + 0.08, 0) * 12;
+  const ledA = midA - (L + 6) / 2 / middle;
+  return {
+    id, title: title.toUpperCase(), aria: id === 'harmonicMinor' ? 'Harmonic Minor' : title,
+    d: ring(inner, outer, start, end, 4),
+    bevel: `M${pt(outer - 1, start + 3 / outer)}A${outer - 1} ${outer - 1} 0 0 1 ${pt(outer - 1, end - 3 / outer)}`,
+    text: `M${pt(rt, start)}A${rt} ${rt} 0 0 1 ${pt(rt, end)}`,
+    offset: f2((midA - start) * rt + 6),
+    ledX: f2(WCX + middle * Math.cos(ledA)), ledY: f2(WCY + middle * Math.sin(ledA)),
+  };
+});
+// Latch and Sustain share the header with the hide key.
+const keyW = (352 - 44 - 8 - 8) / 2;
+// The strings well: 8 strings across 352 points.
+const well = { x: 14, y: 54, w: 352, h: 352 };
+const sw = well.w / 8;
+const strings = Array.from({ length: 8 }, (_, i) => ({ i, x: f2(well.x + i * sw + sw / 2), x0: well.x + i * sw }));
+
+const h2 = "margin:0; font-size:clamp(40px,6vw,76px); text-wrap:balance";
+const wrap = "max-width:1080px; margin:0 auto; padding-left:clamp(20px,4vw,48px); padding-right:clamp(20px,4vw,48px)";
+---
+
+<Base
+  title="StrumThumb — strum chords on your touchscreen MacBook Pro"
+  description={description}
+  path="/strumthumb"
+  fonts="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Barlow+Semi+Condensed:wght@600&family=IBM+Plex+Mono:wght@500&display=swap"
+  css={css}
+  ogFile="/og/strumthumb.png"
+  themeColor="#0A0A0C"
+  schema={[
+    appSchema(null, {
+      name: 'StrumThumb',
+      path: '/strumthumb',
+      description,
+      type: ['SoftwareApplication'],
+      category: 'MultimediaApplication',
+      os: 'macOS',
+      features: [
+        'A MIDI chord wheel and strings on the MacBook Pro touchscreen',
+        'Ergonomically placed in the bottom corners of the screen, over any DAW',
+        'All 24 major and minor chords on one wheel, in circle-of-fifths order',
+        'Chords voiced to move as little as possible from one to the next',
+        'Wheel colours that show where each chord’s notes will move',
+        'Strings that play the chord, a pentatonic scale or the blues scale, with velocity from swipe speed',
+        'Mixolydian, Dorian and Harmonic Minor flavours for 7ths and 6ths',
+        'Latch and Sustain',
+        'Built-in harp: play with no music app open',
+        'Works with a trackpad or mouse',
+      ],
+      keywords: ['MacBook Pro touchscreen MIDI chords', 'MIDI chord controller Mac', 'chord wheel app', 'strum chords Mac', 'touchscreen MIDI controller', 'circle of fifths MIDI', 'Logic Pro chord controller'],
+    }),
+    faqSchema(faqs),
+  ]}
+>
+  <div style="font-family:system-ui,-apple-system,'Helvetica Neue',sans-serif; font-size:18px; line-height:1.55; min-height:100vh; overflow-x:clip; padding-bottom:var(--st-clear)">
+    <SiteHeader maxWidth={1080} background="rgba(10,10,12,0.92)" border="#2A2A30" color="#E5E5EA" accent="#FFB020" link="#E5E5EA" weight={700} />
+
+    <section data-screen-label="Hero" style={`${wrap}; padding-top:clamp(28px,4vw,56px); display:grid; gap:clamp(20px,3vw,32px)`}>
+      <div style="display:grid; gap:14px">
+        <p style="margin:0; display:flex; align-items:center; gap:12px">
+          <Shot name="strumthumb/icon" alt="" widths={[96, 192]} sizes="48px" eager style="width:48px; height:48px" />
+          <span class="st-caps" style="font-size:16px; color:#E5E5EA">StrumThumb</span>
+        </p>
+        <h1 class="st-display st-title">
+          <span style="color:#FFB020">Strum chords</span>
+          <span>for your touchscreen MacBook Pro</span>
+        </h1>
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px 32px">
+          <p style="margin:0; max-width:52ch; font-size:clamp(17px,1.6vw,20px); color:#C7C7CC; text-wrap:pretty">StrumThumb puts a chord wheel and a set of strings in the bottom corners of your screen, ergonomically placed, and plays them into whatever music app you have open. Pick a chord with one hand and strum it with the other.</p>
+          <span data-appstore="pending" class="st-caps" style="display:inline-flex; align-items:center; gap:10px; min-height:48px; padding:0 20px; border-radius:8px; border:1px dashed #5A5A62; font-size:14px; color:#C7C7CC">
+            <span aria-hidden="true" style="width:8px; height:8px; border-radius:50%; background:#FFB020"></span>
+            Coming soon to the Mac App Store
+          </span>
+        </div>
+      </div>
+
+      <div class="st-readout">
+        <div style="display:grid; gap:10px; justify-items:start">
+          <p class="st-display st-hint">Go on, pick a chord</p>
+          <p style="margin:0; max-width:52ch; color:#C7C7CC">The wheel is in the bottom-left corner of this page and the strings are in the bottom-right, where StrumThumb puts them on your screen. Touch a chord, then swipe across the strings.</p>
+        </div>
+        <div style="display:grid; gap:12px; justify-items:start; align-content:center">
+          <p class="st-mono st-log" data-log aria-hidden="true">Swipe faster to play louder</p>
+          <p style="margin:0; font-size:15px; color:#A1A1A6" data-midi-note>This page plays its own harp sound. The app sends MIDI to your music app, or plays your Mac’s built-in harp.</p>
+          <button type="button" class="st-caps st-midi" data-midi-connect hidden>Send MIDI instead</button>
+        </div>
+      </div>
+    </section>
+
+    <section data-section="Screenshots" data-screen-label="Screenshots" aria-roledescription="carousel" aria-label="Screenshots" data-carousel style={`${wrap}; padding-top:clamp(24px,3vw,40px); display:grid; gap:14px`}>
+      <div class="st-track" data-car-track tabindex="0" aria-label="Screenshots, scroll sideways for more">
+        {shots.map((s, i) => (
+          <button type="button" class="st-shot" data-thumb aria-label={`View screenshot ${i + 1} of ${shots.length}: ${s.label}`}>
+            <Shot name={s.name} alt="" widths={[400, 640, 960, 1400, 2000]} sizes="(max-width: 1080px) 76vw, 790px" eager={i === 0} />
+          </button>
+        ))}
+      </div>
+      <div class="st-carnav">
+        <div class="st-dots">
+          {shots.map((s, i) => <button type="button" data-car-dot aria-label={`Screenshot ${i + 1} of ${shots.length}: ${s.label}`} aria-current={i === 0 ? 'true' : undefined}></button>)}
+        </div>
+        <div style="display:flex; gap:8px">
+          <button type="button" class="st-arrow" data-car-prev aria-label="Previous screenshot" disabled>
+            <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7H2M7 2 2 7l5 5" /></svg>
+          </button>
+          <button type="button" class="st-arrow" data-car-next aria-label="Next screenshot">
+            <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h15M11 2l5 5-5 5" /></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section data-section="Features" data-screen-label="Features" style={`${wrap}; padding-top:clamp(56px,8vw,104px); display:grid; gap:clamp(24px,4vw,40px)`}>
+      <div style="display:grid; gap:14px">
+        <h2 class="st-display" style={h2}>Chords and strings, <span style="color:#FFB020">ergonomically placed</span></h2>
+        <p style="margin:0; max-width:62ch; color:#C7C7CC">Playing chords on a laptop usually means clicking notes into a piano roll or finding room for a keyboard. StrumThumb puts a chord wheel and strings on the screen itself, sized in millimetres and ergonomically placed for both hands, so the next chord is always one reach away.</p>
+      </div>
+      <ul class="st-feats">
+        {features.map((f) => (
+          <li style={`--c:${f.c}`}>
+            <h3 class="st-display">{f.title}</h3>
+            <p>{f.body}</p>
+          </li>
+        ))}
+      </ul>
+      <div style="display:grid; gap:12px">
+        <p style="margin:0; font-size:15px; color:#A1A1A6">How the wheel lights a chord, from the one you’re playing</p>
+        <ul class="st-moods" aria-label="Wheel colours">
+          {moods.map((m) => <li style={`--c:${m.c}`}><i aria-hidden="true"></i>{m.label}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section data-section="Your DAW" data-screen-label="Your DAW" style={`${wrap}; padding-top:clamp(56px,8vw,104px); padding-bottom:clamp(56px,8vw,104px); display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:24px clamp(32px,6vw,80px); align-items:start`}>
+      <h2 class="st-display" style={h2}>Works with <span style="color:#35C8FF">your DAW</span></h2>
+      <div style="display:grid; gap:18px">
+        <p style="margin:0; color:#C7C7CC">StrumThumb creates a MIDI port on your Mac, on channel 1 unless you change it. Your music app sees it as a MIDI keyboard, so there’s nothing to install: find the input named StrumThumb in the app’s MIDI settings and turn it on. Many apps, including Logic Pro and GarageBand, listen to every MIDI input already.</p>
+        <ul class="st-daws" aria-label="Works with">
+          {daws.map((d) => <li>{d}</li>)}
+          <li>Any other MIDI app</li>
+        </ul>
+      </div>
+    </section>
+
+    <AppFaq faqs={faqs} maxWidth={1080} ink="#E5E5EA" body="#C7C7CC" rule="#2A2A30" link="#FFB020" headingStyle="font-family:'Barlow Condensed','Arial Narrow',system-ui,sans-serif; font-weight:800; text-transform:uppercase; line-height:.95; font-size:clamp(40px,6vw,76px)" questionStyle="font-weight:700; font-size:18px" flushTop />
+
+    <section id="support" data-section="Support" data-screen-label="Support" style={`${wrap}`}>
+      <div style="border-top:2px solid #A974FF; padding-top:clamp(32px,5vw,56px); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:16px 24px">
+        <h2 class="st-display" style="margin:0; font-size:clamp(40px,6vw,76px)">Need help? <span style="color:#A974FF">E-mail me!</span></h2>
+        <a href="mailto:strumthumb@holtawaydesign.com" style="font-size:clamp(18px,2vw,24px); font-weight:600">strumthumb@holtawaydesign.com</a>
+      </div>
+    </section>
+
+    <section id="privacy" data-section="Privacy" data-screen-label="Privacy Policy" style={`${wrap}; padding-top:clamp(32px,5vw,56px); padding-bottom:clamp(64px,8vw,112px); display:block`}>
+      <details style="border-top:1px solid #E5E5EA; border-bottom:1px solid #E5E5EA">
+        <summary style="cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:16px; min-height:64px; font-weight:600; font-size:17px">View privacy policy<span aria-hidden="true" style="font-size:24px; font-weight:400">+</span></summary>
+        <div style="padding:8px 0 48px; max-width:70ch; display:grid; gap:14px; font-size:17px; color:#C7C7CC">
+          <h2 style="margin:0; font-weight:700; font-size:clamp(28px,3.4vw,40px); line-height:1.08; letter-spacing:-0.02em; color:#E5E5EA">StrumThumb Privacy Policy</h2>
+          <p style="margin:0"><strong>Last updated: December 20, 2026</strong></p>
+          <p style="margin:0">StrumThumb is a Mac app made by Spencer Holtaway. This policy explains what the app does with your information. The short version: it collects nothing.</p>
+          <h3 style="margin:24px 0 0; font-weight:700; font-size:21px; color:#E5E5EA">What StrumThumb collects</h3>
+          <p style="margin:0">Nothing. StrumThumb does not collect, store on a server, share or sell any personal information. It has no accounts, no analytics, no advertising and no third-party tracking. The app does not connect to the internet.</p>
+          <h3 style="margin:24px 0 0; font-weight:700; font-size:21px; color:#E5E5EA">What stays on your Mac</h3>
+          <p style="margin:0">Your settings (such as the MIDI channel, shortcuts, which display shows the pads and how the strings play) are saved on your Mac, inside the app's own storage. They are never sent anywhere. Deleting the app's data removes them.</p>
+          <h3 style="margin:24px 0 0; font-weight:700; font-size:21px; color:#E5E5EA">MIDI and sound</h3>
+          <p style="margin:0">StrumThumb sends MIDI notes to music apps on your Mac through its own virtual MIDI port. With Play Built-in Sound on, it plays your Mac's own harp sound instead and sends no MIDI.</p>
+          <h3 style="margin:24px 0 0; font-weight:700; font-size:21px; color:#E5E5EA">What StrumThumb does not do</h3>
+          <p style="margin:0">It does not open your files, record your screen, read the contents of other apps, log your typing or use the microphone or camera.</p>
+          <h3 style="margin:24px 0 0; font-weight:700; font-size:21px; color:#E5E5EA">Information Apple provides</h3>
+          <p style="margin:0">If you agree to share diagnostics with app developers in your Mac's settings, Apple may show us anonymous crash and usage reports for the app. We receive nothing that identifies you.</p>
+          <h3 style="margin:24px 0 0; font-weight:700; font-size:21px; color:#E5E5EA">Children</h3>
+          <p style="margin:0">StrumThumb does not collect information from anyone, including children.</p>
+          <h3 style="margin:24px 0 0; font-weight:700; font-size:21px; color:#E5E5EA">Changes</h3>
+          <p style="margin:0">If this policy changes, the new version will be posted on this page with a new date.</p>
+          <h3 style="margin:24px 0 0; font-weight:700; font-size:21px; color:#E5E5EA">Contact</h3>
+          <p style="margin:0">Spencer Holtaway<br /><strong><a href="mailto:strumthumb@holtawaydesign.com">strumthumb@holtawaydesign.com</a></strong></p>
+        </div>
+      </details>
+    </section>
+
+    <AppFooter maxWidth={1080} color="#A1A1A6" ink="#E5E5EA" border="1px solid #2A2A30">
+      <span>StrumThumb</span>
+      <span>Made by <a href="/">Spencer Holtaway</a></span>
+    </AppFooter>
+  </div>
+
+  <!-- The wheel and the strings, over the page the way the app puts them over a music app. -->
+  <div class="st-overlay" data-st-stage role="group" aria-label="StrumThumb chord wheel and strings you can play">
+    <div class="st-plate st-plate--l">
+      <svg viewBox={`0 0 ${W} ${LH}`} data-wheel aria-label="Chord wheel" role="group">
+        <defs>
+          <linearGradient id="st-face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34343A" /><stop offset="1" stop-color="#232327" /></linearGradient>
+          <linearGradient id="st-face-hover" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3C3C43" /><stop offset="1" stop-color="#2A2A2F" /></linearGradient>
+          {arcKeys.map((a) => <path id={`st-arc-${a.id}`} d={a.text} fill="none" />)}
+        </defs>
+        <g class="st-key" data-hide role="button" tabindex="0" aria-label="Hide the wheel and strings">
+          <rect class="st-face" x="16" y="12" width="44" height="32" rx="8" fill="url(#st-face)" stroke="#000" />
+          <path d="M31.5 20.5v11M44.5 26H36M39.5 22.5 36 26l3.5 3.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <rect class="st-ring" x="14" y="10" width="48" height="36" rx="10" />
+        </g>
+        {[['latch', 'Latch', 16 + 44 + 8], ['sustain', 'Sustain', 16 + 44 + 8 + keyW + 8]].map(([id, title, x]) => (
+          <g class="st-key" data-toggle={id} role="button" tabindex="0" aria-pressed="false">
+            <rect class="st-face" x={x} y="14" width={keyW} height="28" rx="8" fill="url(#st-face)" stroke="#000" />
+            <rect class="st-edge" x={x} y="14" width={keyW} height="28" rx="8" />
+            <text class="st-t-caps" x={(x as number) + keyW / 2} y="28" text-anchor="middle" dominant-baseline="central">{title}</text>
+            <rect class="st-ring" x={(x as number) - 2} y="12" width={keyW + 4} height="32" rx="10" />
+          </g>
+        ))}
+        {arcKeys.map((a) => (
+          <g class="st-key" data-flavour={a.id} role="button" tabindex="0" aria-pressed="false" aria-label={`${a.aria} flavour`}>
+            <path class="st-face" d={a.d} fill="url(#st-face)" stroke="#000" />
+            <path d={a.bevel} fill="none" stroke="rgba(255,255,255,.2)" />
+            <path class="st-edge" d={a.d} />
+            <circle class="st-led" cx={a.ledX} cy={a.ledY} r="3" />
+            <text class="st-t-caps"><textPath href={`#st-arc-${a.id}`} startOffset={a.offset} text-anchor="middle">{a.title}</textPath></text>
+            <path class="st-ring" d={a.d} />
+          </g>
+        ))}
+        {slots.map((s, i) => (
+          <g class="st-slot" data-slot={i} role="button" tabindex={i === 0 ? 0 : -1} aria-label={s.aria}>
+            <path class="st-face" d={s.d} fill="#08080A" stroke="rgba(142,142,147,.2)" stroke-width="1.5" />
+            <path class="st-flash" d={s.d} />
+            <text x={s.x} y={s.y} text-anchor="middle" dominant-baseline="central" fill="rgba(229,229,234,.45)">{s.name}</text>
+            <path class="st-ring" d={s.d} />
+          </g>
+        ))}
+      </svg>
+    </div>
+
+    <div class="st-plate st-plate--r">
+      <svg viewBox={`0 0 ${W} ${RH}`} data-strings aria-label="Strings" role="group">
+        <defs>
+          <linearGradient id="st-face-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34343A" /><stop offset="1" stop-color="#232327" /></linearGradient>
+        </defs>
+        <text class="st-t-caps" x="14" y="28" dominant-baseline="central" fill="#A1A1A6" style="fill:#A1A1A6" data-out>Harp</text>
+        <rect x="212" y="17" width="94" height="22" rx="5" fill="#000" stroke="rgba(255,255,255,.12)" />
+        <circle cx="226" cy="28" r="3" fill="#32D74B" style="filter:drop-shadow(0 0 3px #32D74B)" />
+        <text class="st-t-mono" x="236" y="28" dominant-baseline="central" data-vel>VEL 000</text>
+        <g class="st-key" data-hide role="button" tabindex="0" aria-label="Hide the wheel and strings">
+          <rect class="st-face" x="322" y="12" width="44" height="32" rx="8" fill="url(#st-face-r)" stroke="#000" />
+          <path d="M350.5 20.5v11M337.5 26H346M342.5 22.5 346 26l-3.5 3.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <rect class="st-ring" x="320" y="10" width="48" height="36" rx="10" />
+        </g>
+        <rect x={well.x} y={well.y} width={well.w} height={well.h} rx="14" fill="#08080A" stroke="rgba(255,255,255,.12)" data-well />
+        {strings.map((s) => (
+          <g class="st-string" data-string={s.i} role="button" tabindex="0" aria-label={`String ${s.i + 1}`}>
+            <rect x={s.x0} y={well.y} width={sw} height={well.h} fill="transparent" />
+            <line class="st-glow" x1={s.x} y1={well.y + 8} x2={s.x} y2={well.y + well.h - 27} stroke-width="3" />
+            <line class="st-line" x1={s.x} y1={well.y + 8} x2={s.x} y2={well.y + well.h - 27} stroke-width="1.5" />
+            <text class="st-t-mono" x={s.x} y={well.y + well.h - 15} text-anchor="middle" dominant-baseline="central"></text>
+            <rect class="st-ring" x={s.x0 + 2} y={well.y + 2} width={sw - 4} height={well.h - 4} rx="8" />
+          </g>
+        ))}
+      </svg>
+    </div>
+
+    <button type="button" class="st-tab st-tab--l" data-show aria-label="Show the wheel and strings">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="none" stroke="#FFB020" stroke-width="3" /><circle cx="15" cy="15" r="5" fill="none" stroke="#5B8CFF" stroke-width="3" /></svg>
+    </button>
+    <button type="button" class="st-tab st-tab--r" data-show aria-label="Show the wheel and strings">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" stroke="#FFB020" stroke-width="2" stroke-linecap="round"><path d="M5 4v22M12 4v22M19 4v22M26 4v22" /></svg>
+    </button>
+  </div>
+
+  <Lightbox sizes="(max-width: 1400px) 80vw, 1120px" shots={shots.map(({ name, alt }) => ({ name, alt }))} />
+  <PrivacyScript />
+
+  <script is:inline>
+    // The screenshot carousel: a strip that scrolls and snaps on its own. This
+    // adds the arrows and dots, and keeps them in step with where it has scrolled to.
+    (function () {
+      var root = document.querySelector('[data-carousel]');
+      var track = root.querySelector('[data-car-track]');
+      var slides = track.children;
+      var dots = root.querySelectorAll('[data-car-dot]');
+      var prev = root.querySelector('[data-car-prev]');
+      var next = root.querySelector('[data-car-next]');
+      var at = 0;
+      // A slide's centre, measured along the strip.
+      function mid(el) { return el.offsetLeft - track.offsetLeft + el.offsetWidth / 2; }
+      function go(i) {
+        i = Math.max(0, Math.min(slides.length - 1, i));
+        track.scrollTo({ left: mid(slides[i]) - track.clientWidth / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
+      function update() {
+        var x = track.scrollLeft + track.clientWidth / 2, best = 0;
+        for (var i = 0; i < slides.length; i++) {
+          if (Math.abs(mid(slides[i]) - x) < Math.abs(mid(slides[best]) - x)) best = i;
+        }
+        at = best;
+        for (var j = 0; j < slides.length; j++) slides[j].toggleAttribute('data-current', j === at);
+        dots.forEach(function (d, i) {
+          if (i === at) d.setAttribute('aria-current', 'true');
+          else d.removeAttribute('aria-current');
+        });
+        prev.disabled = at === 0;
+        next.disabled = at === slides.length - 1;
+      }
+      prev.addEventListener('click', function () { go(at - 1); });
+      next.addEventListener('click', function () { go(at + 1); });
+      dots.forEach(function (d, i) { d.addEventListener('click', function () { go(i); }); });
+      track.addEventListener('scroll', update, { passive: true });
+      addEventListener('resize', update);
+      update();
+    })();
+  </script>
+
+  <script is:inline>
+    // The wheel and the strings. Like the app: a chord is voiced to move as little as
+    // possible from the last one (Chord.voicing), the wheel lights every chord by where
+    // its notes will go from there (ChordWheel.mood), and the strings carry on up from
+    // the chord as voiced. Wheel chords play at velocity 100; the strings take velocity
+    // from swipe speed. The flash is set the moment the pointer goes down, and the note
+    // goes out after it: to the page's own harp sound, or as MIDI on channel 1.
+    (function () {
+      var stage = document.querySelector('[data-st-stage]');
+      var wheel = stage.querySelector('[data-wheel]');
+      var strip = stage.querySelector('[data-strings]');
+      var log = document.querySelector('[data-log]');
+      var vel = stage.querySelector('[data-vel]');
+      var out = stage.querySelector('[data-out]');
+      var pad3 = function (n) { return ('00' + n).slice(-3); };
+
+      // ---- The music, from the app's Chords.swift and ChordWheel.
+      var ROOTS = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5];
+      var MAJ = ['C', 'G', 'D', 'A', 'E', 'B', 'F♯', 'D♭', 'A♭', 'E♭', 'B♭', 'F'];
+      var MIN = ['Am', 'Em', 'Bm', 'F♯m', 'C♯m', 'G♯m', 'D♯m', 'B♭m', 'Fm', 'Cm', 'Gm', 'Dm'];
+      var SPELL = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+      var MOOD = { up2: '#FFE066', up: '#FFB020', level: '#C9C9CF', down: '#5B8CFF', down2: '#4A4FE0' };
+      var GREY = '#8E8E93';
+      var fl = { mixolydian: false, dorian: false, harmonicMinor: false };
+      function isMin(i) { return i >= 12; }
+      function rpc(i) { return isMin(i) ? (ROOTS[i % 12] + 9) % 12 : ROOTS[i % 12]; }
+      function ivs(i) { return isMin(i) ? [0, 3, 7].concat(fl.dorian ? [9] : [], fl.harmonicMinor ? [11] : []) : (fl.mixolydian ? [0, 4, 7, 10] : [0, 4, 7]); }
+      function wName(i) { return isMin(i) ? MIN[i % 12].slice(0, -1) + 'm' + (fl.dorian ? '6' : '') + (fl.harmonicMinor ? 'Δ7' : '') : MAJ[i] + (fl.mixolydian ? '7' : ''); }
+      function block(i) { var r = 48 + rpc(i); return [r - 12].concat(ivs(i).map(function (x) { return r + x; })); }
+      // The inversion whose notes move least from the last chord, and the bass nearest the last bass.
+      function glide(i, prev) {
+        var root = rpc(i), tones = ivs(i).map(function (x) { return (root + x) % 12; });
+        var before = prev.slice(1).sort(function (a, b) { return a - b; });
+        var best = null, cost = Infinity;
+        for (var s = 0; s < tones.length; s++) {
+          var notes = [];
+          for (var k = 0; k < tones.length; k++) {
+            var pc = tones[(s + k) % tones.length];
+            var n = (notes.length ? notes[notes.length - 1] : 43) + 1;
+            n += (pc - n % 12 + 12) % 12;
+            notes.push(n);
+          }
+          var c = 0;
+          for (var j = 0; j < Math.min(notes.length, before.length); j++) c += Math.abs(notes[j] - before[j]);
+          if (c < cost) { cost = c; best = notes; }
+        }
+        var bass = prev[0] + ((root - prev[0] % 12 + 12) % 12);
+        if (bass - prev[0] > 6) bass -= 12;
+        while (bass < 33) bass += 12;
+        while (bass > 52) bass -= 12;
+        return [bass].concat(best);
+      }
+      // Past about four fifths away, a chord is too far to suggest.
+      function nearEnough(c, t) {
+        if (c === t) return false;
+        var f = function (i) { return (rpc(i) * 7) % 12; };
+        var st = (f(t) - f(c) + 12) % 12;
+        if (st > 6) st -= 12;
+        var lean = function (i) { return isMin(i) ? -2 : 5; };
+        return Math.abs(3 * st + lean(t) - lean(c)) <= 13;
+      }
+      function avg(n) { return n.slice(1).reduce(function (a, b) { return a + b; }, 0) / (n.length - 1); }
+      function moodColour(from, to) {
+        var r = Math.round(3 * (avg(to) - avg(from)));
+        return r >= 4 ? MOOD.up2 : r >= 2 ? MOOD.up : r >= -1 ? MOOD.level : r >= -3 ? MOOD.down : MOOD.down2;
+      }
+      function noteName(n) { return SPELL[n % 12] + (Math.floor(n / 12) - 2); }   // Middle C = C3
+      function hex(c, o) { return c + ('0' + Math.round(o * 255).toString(16)).slice(-2); }
+
+      // C to start with, as if it had just been played.
+      var cur = 0, played = block(0), tint = MOOD.up;
+      var slotEls = Array.prototype.slice.call(wheel.querySelectorAll('[data-slot]'));
+      var stringEls = Array.prototype.slice.call(strip.querySelectorAll('[data-string]'));
+      var stringNotes = [];
+
+      function paint() {
+        slotEls.forEach(function (g, i) {
+          var sel = i === cur;
+          var colour = sel ? tint : (nearEnough(cur, i) ? moodColour(played, glide(i, played)) : null);
+          var t = colour || GREY;
+          var face = g.querySelector('.st-face');
+          face.setAttribute('fill', sel ? hex(t, 0.22) : '#08080A');
+          face.setAttribute('stroke', hex(t, sel ? 1 : colour ? 0.45 : 0.2));
+          g.querySelector('.st-flash').setAttribute('fill', t);
+          g.style.setProperty('--t', t);
+          var label = g.querySelector('text');
+          var name = wName(i);
+          if (label.textContent !== name) label.textContent = name;
+          var lw = Math.max(2 * ((isMin(i) ? 0.4875 : 0.8325) * 176) * Math.sin(Math.PI / 12) - 10, 20), fs = 13;
+          while (fs > 9 && name.length * fs * 0.56 > lw) fs -= 1;
+          label.style.fontSize = fs + 'px';
+          if (!g.hasAttribute('data-down')) label.setAttribute('fill', colour || sel ? '#E5E5EA' : 'rgba(229,229,234,.45)');
+          g.setAttribute('aria-current', sel ? 'true' : 'false');
+        });
+        // The strings: the chord's upper notes as voiced, carried on up by octaves.
+        var up = played.slice(1).sort(function (a, b) { return a - b; });
+        stringNotes = stringEls.map(function (g, i) { return up[i % up.length] + 12 * Math.floor(i / up.length); });
+        stringEls.forEach(function (g, i) {
+          var name = noteName(stringNotes[i]);
+          g.querySelector('text').textContent = name;
+          g.setAttribute('aria-label', 'String ' + (i + 1) + ', ' + name);
+          g.querySelector('.st-line').setAttribute('stroke', hex(tint, 0.45));
+          var glow = g.querySelector('.st-glow');
+          glow.setAttribute('stroke', tint);
+          glow.style.filter = 'drop-shadow(0 0 5px ' + tint + ')';
+        });
+      }
+
+      // ---- Sound: a plucked harp made in the browser, so there is nothing to download.
+      // The audio is only set up at the first touch.
+      var ctx, master, pending = [];
+      function setUp() {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        ctx = new AC();
+        master = ctx.createDynamicsCompressor();
+        var g = ctx.createGain();
+        g.gain.value = 0.8;
+        master.connect(g);
+        g.connect(ctx.destination);
+        return true;
+      }
+      function voice(n, v, delay) {
+        var t = ctx.currentTime + (delay || 0);
+        var f = 440 * Math.pow(2, (n - 69) / 12);
+        var a = Math.pow(v / 127, 1.4) * 0.22;
+        var ring = 1.1 + 2.4 * Math.max(0, 84 - n) / 48;
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(a, t + 0.004);
+        g.gain.setTargetAtTime(0, t + 0.004, ring / 4);
+        var lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(Math.min(f * 10, 12000), t);
+        lp.frequency.setTargetAtTime(f * 2.2, t, 0.25);
+        var o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g2 = ctx.createGain();
+        o1.type = 'triangle';
+        o1.frequency.value = f;
+        o2.type = 'sine';
+        o2.frequency.value = f * 2;
+        g2.gain.value = 0.35;
+        o1.connect(lp);
+        o2.connect(g2);
+        g2.connect(lp);
+        lp.connect(g);
+        g.connect(master);
+        o1.start(t);
+        o2.start(t);
+        o1.stop(t + ring * 1.6);
+        o2.stop(t + ring * 1.6);
+        return {
+          stop: function () {
+            var s = ctx.currentTime;
+            if (g.gain.cancelAndHoldAtTime) g.gain.cancelAndHoldAtTime(s);
+            else g.gain.cancelScheduledValues(s);
+            g.gain.setTargetAtTime(0, s, 0.06);
+          }
+        };
+      }
+      function startVoices(notes, v, roll) {
+        var vs = [];
+        notes.forEach(function (n, i) { vs.push(voice(n, v, i * (roll || 0))); });
+        return vs;
+      }
+      // Plays now if the audio is running; some browsers only start it once the finger lifts.
+      function sound(fn) {
+        if (!ctx && !setUp()) return;
+        if (ctx.state === 'running') return fn();
+        pending.push(fn);
+        ctx.resume().then(flush, function () {});
+      }
+      function flush() { var p = pending; pending = []; p.forEach(function (fn) { fn(); }); }
+      ['pointerup', 'touchend', 'keyup'].forEach(function (t) {
+        addEventListener(t, function () { if (ctx && ctx.state !== 'running') ctx.resume().then(flush, function () {}); }, { passive: true });
+      });
+
+      // ---- Web MIDI, where the browser has it and the visitor turns it on: real notes on
+      // channel 1 to every MIDI output, and no sound from the page, so nothing plays twice.
+      var outs = null;
+      function send(bytes) {
+        if (!outs) return;
+        outs.forEach(function (o) { try { o.send(bytes); } catch (e) {} });
+      }
+      function noteOn(n, v) { send([0x90, n, v]); }
+      function noteOff(n) { send([0x80, n, 0]); }
+
+      // ---- Chords. held: the chord under a finger; latched: one kept after the finger lifted.
+      var latch = false, sustain = false;
+      var held = null, latched = null, sustained = [];
+      function endChord(c) {
+        if (!c) return;
+        c.notes.forEach(noteOff);
+        (c.voices || []).forEach(function (x) { x.stop(); });
+      }
+      function play(i) {
+        var notes = glide(i, played);
+        if (i !== cur) tint = moodColour(played, notes);
+        var g = slotEls[i];
+        // The flash first, in the same frame as the touch.
+        slotEls.forEach(function (s) { if (s !== g) release(s); });
+        g.setAttribute('data-down', '');
+        g.querySelector('.st-flash').style.opacity = (0.3 + 0.7 * 100 / 127).toFixed(3);
+        cur = i;
+        played = notes;
+        paint();
+        g.querySelector('text').setAttribute('fill', '#000');
+        vel.textContent = 'VEL 100';
+        log.innerHTML = 'CHORD <b>' + wName(i) + '</b> VEL <b>100</b> CH <b>1</b>';
+        silenceStrings();
+        endChord(held);
+        endChord(latched);
+        latched = null;
+        var c = { notes: notes, voices: [] };
+        held = c;
+        if (outs) notes.forEach(function (n) { noteOn(n, 100); });
+        else sound(function () { if (held === c || latched === c || sustained.indexOf(c) >= 0) c.voices = startVoices(notes, 100, 0.012); });
+      }
+      function release(g) {
+        if (!g.hasAttribute('data-down')) return;
+        g.removeAttribute('data-down');
+        g.querySelector('.st-flash').style.opacity = '0';
+        g.querySelector('text').setAttribute('fill', '#E5E5EA');
+      }
+      function lift() {
+        slotEls.forEach(release);
+        if (!held) return;
+        var c = held;
+        held = null;
+        if (latch) latched = c;
+        else if (sustain) { c.notes.forEach(noteOff); sustained.push(c); }
+        else endChord(c);
+      }
+
+      // ---- Strings. ringing[i]: the note a string is playing, which ends after 4 s
+      // (Notes last: Long) or when it's plucked again or the chord changes.
+      var ringing = {};
+      function silenceStrings() {
+        Object.keys(ringing).forEach(function (k) { stopString(+k); });
+      }
+      function stopString(i) {
+        var r = ringing[i];
+        if (!r) return;
+        clearTimeout(r.timer);
+        noteOff(r.note);
+        if (r.voice) r.voice.stop();
+        delete ringing[i];
+      }
+      function pluck(list, v) {
+        list.forEach(function (i) {
+          var g = stringEls[i], glow = g.querySelector('.st-glow');
+          g.setAttribute('data-hit', '');
+          glow.style.opacity = (0.3 + 0.7 * v / 127).toFixed(3);
+          requestAnimationFrame(function () { requestAnimationFrame(function () {
+            g.removeAttribute('data-hit');
+            glow.style.opacity = '0';
+          }); });
+        });
+        vel.textContent = 'VEL ' + pad3(v);
+        log.innerHTML = 'NOTE ON <b>' + list.map(function (i) { return noteName(stringNotes[i]); }).join(' ') + '</b> VEL <b>' + pad3(v) + '</b> CH <b>1</b>';
+        list.forEach(function (i) {
+          stopString(i);
+          var n = stringNotes[i];
+          var r = { note: n, voice: null };
+          r.timer = setTimeout(function () { if (ringing[i] === r) stopString(i); }, 4000);
+          ringing[i] = r;
+          if (outs) noteOn(n, v);
+          else sound(function () { if (ringing[i] === r) r.voice = voice(n, v); });
+        });
+      }
+      function strumVelocity(speed) {
+        var u = Math.min(Math.max((speed - 150) / 1350, 0), 1);
+        return 40 + Math.round(u * 87);
+      }
+
+      // ---- Pointers, in the plates' own points.
+      function local(svg, e) {
+        var m = svg.getScreenCTM();
+        var p = svg.createSVGPoint();
+        p.x = e.clientX;
+        p.y = e.clientY;
+        return p.matrixTransform(m.inverse());
+      }
+      var CX = 192, CY = 280, R = 176;
+      function polar(p) {
+        var dx = p.x - CX, dy = p.y - CY;
+        var a = Math.atan2(dx, -dy);
+        if (a < 0) a += 2 * Math.PI;
+        return { r: Math.hypot(dx, dy), a: a };
+      }
+      function slotAt(p) {
+        var q = polar(p), u = q.r / R;
+        var k = Math.round(q.a / (Math.PI / 6)) % 12;
+        if (u >= 0.665 && u <= 1.0) return k;
+        if (u >= 0.33 && u <= 0.645) return k + 12;
+        return -1;
+      }
+      var wheelPointers = {};
+      wheel.addEventListener('pointerdown', function (e) {
+        if (e.button > 0) return;
+        var i = slotAt(local(wheel, e));
+        if (i < 0) return;
+        e.preventDefault();
+        try { wheel.setPointerCapture(e.pointerId); } catch (err) {}
+        wheelPointers[e.pointerId] = i;
+        play(i);
+      });
+      wheel.addEventListener('pointermove', function (e) {
+        if (!(e.pointerId in wheelPointers)) return;
+        // Off the rings, the last chord keeps sounding.
+        var i = slotAt(local(wheel, e));
+        if (i < 0 || i === wheelPointers[e.pointerId]) return;
+        wheelPointers[e.pointerId] = i;
+        play(i);
+      });
+      ['pointerup', 'pointercancel'].forEach(function (t) {
+        wheel.addEventListener(t, function (e) {
+          if (!(e.pointerId in wheelPointers)) return;
+          delete wheelPointers[e.pointerId];
+          if (!Object.keys(wheelPointers).length) lift();
+        });
+      });
+      // Keyboard: the wheel is one stop. Left and Right go round it, Up and Down move
+      // between the majors and the minors, Space or Enter plays.
+      var focusAt = 0;
+      function focusSlot(i) {
+        slotEls[focusAt].setAttribute('tabindex', '-1');
+        focusAt = i;
+        slotEls[i].setAttribute('tabindex', '0');
+        slotEls[i].focus();
+      }
+      slotEls.forEach(function (g, i) {
+        g.addEventListener('keydown', function (e) {
+          var ring = isMin(i) ? 12 : 0, k = i % 12;
+          if (e.key === 'ArrowRight') focusSlot(ring + (k + 1) % 12);
+          else if (e.key === 'ArrowLeft') focusSlot(ring + (k + 11) % 12);
+          else if (e.key === 'ArrowUp') focusSlot(k);
+          else if (e.key === 'ArrowDown') focusSlot(k + 12);
+          else if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) play(i);
+          else return;
+          e.preventDefault();
+        });
+        g.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') lift(); });
+      });
+
+      // The flavour keys act the moment they're touched.
+      function toggleFlavour(g) {
+        var id = g.getAttribute('data-flavour');
+        fl[id] = !fl[id];
+        g.setAttribute('aria-pressed', String(fl[id]));
+        paint();
+      }
+      wheel.querySelectorAll('[data-flavour]').forEach(function (g) {
+        g.addEventListener('pointerdown', function (e) { if (e.button > 0) return; e.preventDefault(); toggleFlavour(g); });
+        g.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); toggleFlavour(g); } });
+      });
+      // Latch keeps a chord sounding after you lift; Sustain works like a sustain pedal.
+      function toggle(g) {
+        var id = g.getAttribute('data-toggle'), on = g.getAttribute('aria-pressed') !== 'true';
+        g.setAttribute('aria-pressed', String(on));
+        if (id === 'latch') {
+          latch = on;
+          if (!on) { endChord(latched); latched = null; }
+        } else {
+          sustain = on;
+          send([0xB0, 64, on ? 127 : 0]);
+          if (!on) { sustained.forEach(function (c) { (c.voices || []).forEach(function (x) { x.stop(); }); }); sustained = []; }
+        }
+      }
+      wheel.querySelectorAll('[data-toggle]').forEach(function (g) {
+        g.addEventListener('click', function () { toggle(g); });
+        g.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); toggle(g); } });
+      });
+
+      var strums = {};
+      function stringAt(p) { return Math.min(7, Math.max(0, Math.floor((p.x - 14) / 44))); }
+      strip.addEventListener('pointerdown', function (e) {
+        if (e.button > 0) return;
+        var p = local(strip, e);
+        if (p.y < 54 || p.y > 406 || p.x < 14 || p.x > 366) return;
+        e.preventDefault();
+        try { strip.setPointerCapture(e.pointerId); } catch (err) {}
+        var s = stringAt(p);
+        strums[e.pointerId] = { s: s, x: p.x, t: performance.now() };
+        pluck([s], 80);
+      });
+      strip.addEventListener('pointermove', function (e) {
+        var last = strums[e.pointerId];
+        if (!last) return;
+        var p = local(strip, e), s = stringAt(p);
+        if (s === last.s) return;
+        var now = performance.now();
+        var speed = Math.abs(p.x - last.x) / Math.max((now - last.t) / 1000, 0.001);
+        var step = s > last.s ? 1 : -1, crossed = [];
+        for (var i = last.s + step; step > 0 ? i <= s : i >= s; i += step) crossed.push(i);
+        strums[e.pointerId] = { s: s, x: p.x, t: now };
+        pluck(crossed, strumVelocity(speed));
+      });
+      ['pointerup', 'pointercancel'].forEach(function (t) {
+        strip.addEventListener(t, function (e) { delete strums[e.pointerId]; });
+      });
+      // Keyboard: Space or Enter plucks a string, as a touch without moving would.
+      stringEls.forEach(function (g, i) {
+        g.addEventListener('keydown', function (e) {
+          if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); pluck([i], 80); }
+        });
+      });
+
+      // ---- Sounds or MIDI.
+      var connect = document.querySelector('[data-midi-connect]');
+      var note = document.querySelector('[data-midi-note]');
+      var soundsNote = note.textContent;
+      function allOff() {
+        endChord(held); held = null;
+        endChord(latched); latched = null;
+        sustained.forEach(endChord); sustained = [];
+        silenceStrings();
+        if (outs) { send([0xB0, 64, 0]); send([0xB0, 123, 0]); }
+      }
+      function useSounds() {
+        allOff();
+        outs = null;
+        out.textContent = 'Harp';
+        note.textContent = soundsNote;
+        connect.textContent = 'Send MIDI instead';
+      }
+      function useMidi(access) {
+        function refresh() {
+          if (!outs) return;
+          outs = [];
+          access.outputs.forEach(function (o) { if (o.state !== 'disconnected') outs.push(o); });
+          note.textContent = outs.length
+            ? 'Sending MIDI on channel 1 to ' + outs.map(function (o) { return o.name; }).join(', ') + '. The page’s own sound is off.'
+            : 'MIDI is on, but this device has no MIDI output to play through. Open an instrument or connect one, and the wheel and strings will play it.';
+        }
+        allOff();
+        outs = [];
+        out.textContent = 'MIDI';
+        connect.textContent = 'Play sounds instead';
+        access.onstatechange = refresh;
+        refresh();
+        if (sustain) send([0xB0, 64, 127]);
+      }
+      if (navigator.requestMIDIAccess) {
+        connect.hidden = false;
+        connect.addEventListener('click', function () {
+          if (outs) return useSounds();
+          navigator.requestMIDIAccess().then(useMidi, function () {
+            connect.hidden = true;
+            note.textContent = 'MIDI is blocked for this page, so the wheel and strings play the page’s own harp sound.';
+          });
+        });
+      }
+
+      // ---- Hide and show, like the app's hide key and corner tabs.
+      function setHidden(hidden, focusSelector) {
+        if (hidden) { stage.setAttribute('data-hidden', ''); allOff(); }
+        else stage.removeAttribute('data-hidden');
+        document.documentElement.toggleAttribute('data-st-hidden', hidden);
+        if (hidden) log.textContent = 'Hidden. Tap a corner tab';
+        var next = stage.querySelector(focusSelector);
+        if (next) next.focus({ preventScroll: true });
+      }
+      stage.querySelectorAll('[data-hide]').forEach(function (b) {
+        b.addEventListener('click', function () { setHidden(true, '[data-show]'); });
+        b.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setHidden(true, '[data-show]'); } });
+      });
+      stage.querySelectorAll('[data-show]').forEach(function (b) {
+        b.addEventListener('click', function () { setHidden(false, '[data-hide]'); });
+      });
+
+      paint();
+    })();
+  </script>
+</Base>

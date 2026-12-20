@@ -20,4 +20,5 @@ export const APP_PAGES: { href: string; name: string; platform?: string }[] = [
   ...Object.entries(APPS).map(([slug, a]) => ({ href: `/${slug}`, name: a.name })),
   { href: '/drumthumb', name: 'DrumThumb', platform: 'Mac' },
   { href: '/simplelatlon', name: 'Simple LatLon', platform: 'Mac' },
+  { href: '/strumthumb', name: 'StrumThumb', platform: 'Mac' },
 ].sort((a, b) => a.name.localeCompare(b.name));
