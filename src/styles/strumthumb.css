@@ -16,6 +16,9 @@ a:hover{color:#35C8FF}
 :root[data-st-hidden]{--st-clear:80px}
 .st-overlay{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;user-select:none;-webkit-user-select:none}
 .st-overlay>*{pointer-events:auto}
+/* Safari doesn't apply touch-action to SVG content, so it's set on every element in the plates
+   too; the script also stops Safari's zoom and scroll gestures there. */
+.st-overlay,.st-overlay *{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .st-plate{position:relative;width:var(--stw);border-radius:calc(var(--stw)*22/383) calc(var(--stw)*22/383) 0 0;background:linear-gradient(#202024,#131316);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 40px rgba(0,0,0,.7);transition:transform .18s ease-out;touch-action:none;-webkit-tap-highlight-color:transparent}
 .st-plate--l{border-right:1px solid rgba(255,255,255,.14);transform-origin:0 100%}
 .st-plate--r{border-left:1px solid rgba(255,255,255,.14);transform-origin:100% 100%}
