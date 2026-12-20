@@ -1,0 +1,92 @@
+html,body{margin:0;overflow-wrap:break-word;background:#0A0A0C;color:#E5E5EA;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+#support a,footer a{display:inline-flex;align-items:center;min-height:44px}
+summary::-webkit-details-marker{display:none}
+nav a{display:inline-flex;align-items:center;min-height:44px}
+a{overflow-wrap:anywhere;color:#FFB020;text-decoration:underline;text-underline-offset:3px}
+a:hover{color:#35C8FF}
+.st-display{font-family:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.005em;line-height:.92}
+.st-caps{font-family:'Barlow Semi Condensed','Arial Narrow',system-ui,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.st-mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-weight:500;font-variant-numeric:tabular-nums}
+
+/* The wheel and the strings sit over the page, one plate in each bottom corner, the way the
+   app puts them over a music app. Both plates are drawn in the app's own points (383 wide)
+   and scaled to --stw. --st-clear is the room they take, left free at the end of the page. */
+:root{--stw:clamp(150px,16vw,260px);--st-clear:calc(var(--stw)*473/383 + 40px)}
+:root[data-st-hidden]{--st-clear:80px}
+.st-overlay{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;user-select:none;-webkit-user-select:none}
+.st-overlay>*{pointer-events:auto}
+.st-plate{position:relative;width:var(--stw);border-radius:calc(var(--stw)*22/383) calc(var(--stw)*22/383) 0 0;background:linear-gradient(#202024,#131316);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 40px rgba(0,0,0,.7);transition:transform .18s ease-out;touch-action:none;-webkit-tap-highlight-color:transparent}
+.st-plate--l{border-right:1px solid rgba(255,255,255,.14);transform-origin:0 100%}
+.st-plate--r{border-left:1px solid rgba(255,255,255,.14);transform-origin:100% 100%}
+.st-plate svg{display:block;width:100%;height:auto;overflow:visible}
+.st-plate text{font-family:'Barlow Semi Condensed','Arial Narrow',system-ui,sans-serif;font-weight:600}
+.st-plate .st-t-caps{text-transform:uppercase;letter-spacing:.08em;font-size:12px;fill:#E5E5EA}
+.st-plate .st-t-mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-weight:500;font-size:11px;fill:#C7C7CC}
+.st-plate [tabindex]{outline:none;cursor:pointer}
+.st-plate [tabindex]:focus-visible .st-ring{stroke:#fff;stroke-width:2;opacity:1}
+.st-ring{fill:none;stroke:none;opacity:0}
+/* A key: lit with an amber edge while it's on. */
+.st-key .st-edge{fill:none;stroke:#FFB020;stroke-width:1.5;opacity:0}
+.st-key[aria-pressed=true] .st-edge{opacity:1}
+.st-key[aria-pressed=true] text{fill:#FFB020}
+.st-key .st-led{fill:rgba(142,142,147,.35)}
+.st-key[aria-pressed=true] .st-led{fill:#FFB020;filter:drop-shadow(0 0 3px #FFB020)}
+@media (hover:hover){.st-key:hover .st-face{fill:url(#st-face-hover)}}
+/* A wheel slot. --t is its colour; the flash is set the moment it's touched, and only its decay is animated. */
+.st-slot .st-face{transition:fill .2s,stroke .2s}
+.st-slot .st-flash{opacity:0;transition:opacity .22s ease-out}
+.st-slot[data-down] .st-flash{transition:none}
+.st-slot text{font-size:13px;transition:fill .2s}
+/* A string. */
+.st-string line{stroke-linecap:round}
+.st-string .st-glow{opacity:0;transition:opacity .6s ease-out}
+.st-string[data-hit] .st-glow{transition:none}
+
+.st-readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px clamp(24px,5vw,64px);padding:clamp(20px,3vw,32px);border-radius:clamp(10px,1.6vw,18px);border:1px solid #2A2A30;background:radial-gradient(60% 90% at 0 100%,rgba(255,176,32,.14),transparent 70%),radial-gradient(60% 90% at 100% 100%,rgba(91,140,255,.14),transparent 70%),#0E0E11}
+.st-readout p{margin:0}
+.st-hint{font-size:clamp(34px,4.6vw,56px);color:#E5E5EA}
+.st-log{display:inline-flex;gap:1.2ch;padding:8px 12px;border-radius:6px;background:#000;color:#C7C7CC;font-size:clamp(12px,1.3vw,14px);white-space:pre}
+.st-log b{font-weight:500;color:#fff}
+
+.st-tab{position:absolute;bottom:0;border-radius:18px;display:grid;place-items:center;width:64px;height:64px;padding:0;border:0;background:linear-gradient(#202024,#131316);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);cursor:pointer;transform:translateY(100%);visibility:hidden;transition:transform .18s ease-out,visibility 0s .18s}
+.st-tab--l{left:0}
+.st-tab--r{right:0}
+.st-overlay[data-hidden] .st-plate{transform:translateY(100%);visibility:hidden;transition:transform .18s ease-out,visibility 0s .18s}
+.st-overlay[data-hidden] .st-tab{transform:none;visibility:visible;transition:transform .18s ease-out}
+.st-tab:focus-visible,.st-shot:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+.st-track{display:flex;gap:clamp(10px,1.6vw,20px);overflow-x:auto;padding-inline:10%;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:clamp(8px,1.2vw,14px);overscroll-behavior-x:contain}
+.st-track::-webkit-scrollbar{display:none}
+.st-track:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.st-shot{flex:0 0 100%;scroll-snap-align:center;opacity:.4;transition:opacity .25s;padding:0;border:1px solid #2A2A30;background:#000;border-radius:clamp(8px,1.2vw,14px);cursor:zoom-in;overflow:hidden}
+.st-shot[data-current]{opacity:1}
+.st-shot img{display:block;width:100%;height:auto}
+.st-shot:focus-visible{outline-offset:-3px}
+.st-carnav{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.st-dots{display:flex}
+.st-dots button{position:relative;width:28px;height:44px;padding:0;border:0;background:none;cursor:pointer}
+.st-dots button::before{content:'';position:absolute;left:4px;right:4px;top:20px;height:4px;border-radius:2px;background:#3A3A42}
+.st-dots button[aria-current]::before{background:#FFB020}
+.st-dots button:focus-visible,.st-arrow:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.st-arrow{display:grid;place-items:center;width:48px;height:44px;padding:0;border:1px solid #000;border-radius:8px;background:linear-gradient(#34343A,#232327);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);color:#E5E5EA;cursor:pointer}
+.st-arrow:disabled{opacity:.35;cursor:default}
+.st-feats{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:28px clamp(24px,4vw,48px)}
+.st-feats li{display:grid;gap:6px;align-content:start;border-top:2px solid var(--c);padding-top:16px}
+.st-feats h3{margin:0;font-size:clamp(26px,3vw,34px);color:var(--c)}
+.st-feats p{margin:0;color:#C7C7CC}
+.st-moods{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.st-moods li{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:6px;border:1px solid #2A2A30;font-size:14px;color:#C7C7CC}
+.st-moods i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.st-daws{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.st-daws li{padding:6px 12px;border-radius:6px;border:1px solid #2A2A30;font-size:14px;color:#C7C7CC}
+.st-midi{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;border:0;background:#FFB020;color:#000;font-size:13px;cursor:pointer}
+.st-midi[hidden]{display:none}
+.st-midi:hover{background:#35C8FF}
+.st-midi:focus-visible{outline:2px solid #fff;outline-offset:3px}
+/* The hero headline: both lines run the full width between the rules, as on the App Store
+   screenshots. Sizes are each line's width in Barlow Condensed 800, as a share of the box. */
+.st-title{container-type:inline-size;margin:0;display:grid;gap:1.6cqw;border-top:2px solid #FFB020;border-bottom:2px solid #FFB020;padding:3cqw 0 3.4cqw;overflow:hidden;white-space:nowrap;color:#fff}
+.st-title span{display:block;line-height:.86}
+.st-title span:first-child{font-size:17.9cqw}
+.st-title span:last-child{font-size:6.88cqw}

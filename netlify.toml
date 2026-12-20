@@ -60,6 +60,11 @@
   status = 301
 
 [[redirects]]
+  from = "/strumthumb/"
+  to = "/strumthumb.html"
+  status = 200
+
+[[redirects]]
   from = "/blog/"
   to = "/blog.html"
   status = 200
