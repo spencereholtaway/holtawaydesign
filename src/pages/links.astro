@@ -1,0 +1,83 @@
+---
+// The page the Instagram bio links to: every app in src/data/apps.ts, newest
+// featured first. A live app goes straight to the App Store; one that isn't
+// live yet goes to its page here. Styles in links.css.
+import Base from '../layouts/Base.astro';
+import Shot from '../components/Shot.astro';
+import { APPS_BY_FEATURED, appLink } from '../data/apps';
+import tokens from '../styles/tokens.css?raw';
+import system from '../styles/system.css?raw';
+import links from '../styles/links.css?raw';
+import { schibstedCss, schibstedPreload } from '../styles/fonts';
+
+// The lead app shows its hero image, once an app has a featured date.
+const lead = APPS_BY_FEATURED[0]?.dateFeatured ? APPS_BY_FEATURED[0] : null;
+---
+
+<Base
+  title="Links — Spencer Holtaway"
+  description="Apps designed and built by Spencer Holtaway, with links to each on the App Store."
+  path="/links"
+  preloadFonts={schibstedPreload}
+  css={schibstedCss + tokens + system + links}
+  ogFile="/og/home.png?v=2"
+  themeColor="#FAFAF7"
+>
+  <div class="page">
+    <main class="links">
+      <header class="links__head">
+        <h1 class="links__name">Spencer Holtaway<span class="t-accent">.</span></h1>
+        <p class="links__lede">Product designer. These are the apps I’ve designed and built.</p>
+      </header>
+
+      <section aria-labelledby="links-apps">
+        <h2 id="links-apps" class="t-label links__label">Apps</h2>
+        <ul class="links__list">
+          {
+            APPS_BY_FEATURED.map((a) => {
+              const href = appLink(a);
+              const toStore = href === a.appStoreUrl;
+              const isLead = a === lead;
+              return (
+                <li class="app-link">
+                  {isLead && (
+                    <a href={href} class="app-link__hero" tabindex="-1" aria-hidden="true">
+                      <Shot name={a.hero.name} alt="" widths={[480, 640, 960, 1120]} sizes="(max-width: 560px) calc(100vw - 42px), 518px" eager />
+                    </a>
+                  )}
+                  <a href={href} class="app-link__main">
+                    <span class="app-link__thumb">
+                      <Shot name={a.icon ?? a.hero.name} alt="" widths={[64, 128, 192]} sizes="64px" eager={isLead} />
+                    </span>
+                    <span class="app-link__text">
+                      <span class="app-link__name">{a.name}</span>
+                      <span class="app-link__tagline">{a.tagline}</span>
+                      <span class="app-link__meta">
+                        <span>{a.platform}</span>
+                        {toStore && <span>App Store</span>}
+                        {a.status === 'coming-soon' && <span class="app-link__soon">Coming soon</span>}
+                      </span>
+                    </span>
+                    <span class="app-link__go" aria-hidden="true">→</span>
+                  </a>
+                  {(toStore || a.instagramUrl) && (
+                    <div class="app-link__more">
+                      {toStore && <a href={`/${a.slug}`} aria-label={`About ${a.name}`}>About the app</a>}
+                      {a.instagramUrl && <a href={a.instagramUrl} aria-label={`${a.name} on Instagram`}>Instagram post</a>}
+                    </div>
+                  )}
+                </li>
+              );
+            })
+          }
+        </ul>
+      </section>
+
+      <nav class="links__site" aria-label="Site">
+        <a href="/">Portfolio</a>
+        <a href="/blog">Blog</a>
+      </nav>
+      <p class="links__foot">© 2026 Spencer Holtaway</p>
+    </main>
+  </div>
+</Base>
