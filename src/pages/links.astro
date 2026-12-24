@@ -52,20 +52,15 @@ const lead = APPS_BY_FEATURED[0]?.dateFeatured ? APPS_BY_FEATURED[0] : null;
                     <span class="app-link__text">
                       <span class="app-link__name">{a.name}</span>
                       <span class="app-link__tagline">{a.tagline}</span>
-                      <span class="app-link__meta">
-                        <span>{a.platform}</span>
-                        {toStore && <span>App Store</span>}
-                        {a.status === 'coming-soon' && <span class="app-link__soon">Coming soon</span>}
-                      </span>
+                      <span class="app-link__meta">{a.platform}</span>
                     </span>
-                    <span class="app-link__go" aria-hidden="true">→</span>
                   </a>
-                  {(toStore || a.instagramUrl) && (
-                    <div class="app-link__more">
-                      {toStore && <a href={`/${a.slug}`} aria-label={`About ${a.name}`}>About the app</a>}
-                      {a.instagramUrl && <a href={a.instagramUrl} aria-label={`${a.name} on Instagram`}>Instagram post</a>}
-                    </div>
-                  )}
+                  <div class="app-link__more">
+                    <a href={`/${a.slug}`} aria-label={`About ${a.name}`}>About the app</a>
+                    {toStore && <a href={href} class="app-link__store" aria-label={`${a.name} on the App Store`}>App Store</a>}
+                    {a.status === 'coming-soon' && <span class="app-link__soon">Coming soon</span>}
+                    {a.instagramUrl && <a href={a.instagramUrl} aria-label={`${a.name} on Instagram`}>Instagram post</a>}
+                  </div>
                 </li>
               );
             })
