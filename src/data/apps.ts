@@ -114,8 +114,8 @@ export const APP_LIST: App[] = [
       ['03', 'The right format. The right number of clicks. Lightweight and easy to use. No ads. No subscriptions. No bells and whistles. Just the coordinates you need for your project. Simple LatLon in satellite view.'],
     ]),
     platform: 'Mac',
-    status: null, // its page has no App Store link and doesn't say "coming soon"
-    appStoreUrl: null,
+    status: 'live',
+    appStoreUrl: 'https://apps.apple.com/us/app/simple-latlon/id6833101798?mt=12',
     instagramUrl: null,
     dateFeatured: null,
     price: null,
