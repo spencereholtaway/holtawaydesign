@@ -35,8 +35,8 @@ export interface App {
   sortAs?: string;
 }
 
-/** The iPhone apps on the App Store: the ones with a price and a themed App Store button. */
-export type AppSlug = 'breathebody' | 'fishingforcompliments' | 'mybussf' | 'olivers-train' | 'pingpongcowboy' | 'simpleoutage';
+/** The apps on the App Store: the ones with a themed App Store button (AppStoreButton.astro). */
+export type AppSlug = 'breathebody' | 'fishingforcompliments' | 'mybussf' | 'olivers-train' | 'pingpongcowboy' | 'simplelatlon' | 'simpleoutage';
 
 const shots = (slug: string, list: [file: string, alt: string][]): AppImage[] =>
   list.map(([file, alt]) => ({ name: `${slug}/${file}`, alt }));

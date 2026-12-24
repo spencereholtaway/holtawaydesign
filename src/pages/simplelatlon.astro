@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import AppStoreButton from '../components/AppStoreButton.astro';
 import Lightbox from '../components/Lightbox.astro';
 import PrivacyScript from '../components/PrivacyScript.astro';
 import Shot from '../components/Shot.astro';
@@ -40,7 +41,7 @@ const faqs: Faq[] = [
   og="simplelatlon/01"
   themeColor="#F6F5F1"
   schema={[
-    appSchema(null, {
+    appSchema('simplelatlon', {
       name: 'Simple LatLon',
       path: '/simplelatlon',
       description,
@@ -66,6 +67,7 @@ const faqs: Faq[] = [
     <section data-screen-label="Hero" style="max-width:1080px; margin:0 auto; padding:clamp(24px,3vw,40px) clamp(20px,4vw,48px) 0; display:grid; gap:10px; text-align:center; justify-items:center">
       <h1 style="margin:0; font-weight:700; font-size:clamp(32px,4.4vw,52px); line-height:1.05; letter-spacing:-0.025em">Simple LatLon</h1>
       <p style="margin:0; max-width:60ch; font-size:clamp(17px,1.6vw,20px); color:#4A574E; text-wrap:pretty">A super simple Mac app that shows the latitude and longitude of any place as decimals, each with its own copy button.</p>
+      <div style="margin:6px 0 10px"><AppStoreButton app="simplelatlon" /></div>
       <Shot name="simplelatlon/window" alt="Simple LatLon showing a map of Apple Park, with its latitude and longitude at the bottom of the window" widths={[640, 960, 1400, 2000]} sizes="(max-width: 740px) calc(100vw - 40px), 700px" eager class="sl-main" />
       <div class="sl-thumbs">
         <button type="button" class="sl-thumb" data-thumb aria-label="View screenshot 1 of 3: The simplest way to copy coordinates"><Shot name="simplelatlon/01" alt="" widths={[160, 320, 480]} sizes="150px" eager /></button>
