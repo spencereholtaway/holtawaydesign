@@ -1,8 +1,7 @@
 // Structured data (schema.org JSON-LD) for the app pages, so search engines
 // and AI tools read each page as an app with a price, platforms and an App
 // Store link rather than as a plain web page. Base.astro puts it in <head>.
-import { APPS } from './apps';
-import { APP_STORE, type AppSlug } from './appstore';
+import { APPS, APP_STORE, type AppSlug } from './apps';
 
 const SITE = 'https://www.holtawaydesign.com';
 
