@@ -54,8 +54,8 @@ const lead = APPS_BY_FEATURED[0]?.dateFeatured ? APPS_BY_FEATURED[0] : null;
                   <p class="app__tagline">{a.tagline}</p>
                   <span class="app__meta">{a.platform}</span>
                   <div class="btn-row">
+                    <a href={`/${a.slug}`} class="btn btn--outline" aria-label={`About ${a.name}`}>About the app</a>
                     {toStore && <a href={href} class="btn btn--solid" aria-label={`${a.name} on the App Store`}>App Store →</a>}
-                    <a href={`/${a.slug}`} class:list={['btn', toStore ? 'btn--outline' : 'btn--solid']} aria-label={`About ${a.name}`}>About the app</a>
                     {a.status === 'coming-soon' && <span class="btn btn--pending">Coming soon</span>}
                     {a.instagramUrl && <a href={a.instagramUrl} class="btn btn--outline" aria-label={`${a.name} on Instagram`}>Instagram post</a>}
                   </div>
