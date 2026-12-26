@@ -9,13 +9,16 @@
 /* Filter: a dropdown on phones, text links from 720px. The bar stays at the
    top of the window as you scroll, edge to edge. Once the big heading has gone
    (data-stuck), a small "Links." slides in beside it. */
-.filter { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; margin: 0 calc(-1 * var(--bleed)) 8px; padding: 8px var(--bleed); overflow: clip }
+.filter { --bar-h: 65px; position: sticky; top: 0; z-index: 10; display: flex; align-items: center; margin: 0 calc(-1 * var(--bleed)) 8px; padding: 8px var(--bleed); overflow: clip }
 /* The bar's background and the small title slide down from above when it pins, and back up when it lets go. */
-.filter::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--c-bg-glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--c-line-header); transform: translateY(-101%); transition: transform var(--dur-roll) var(--ease-out) }
+.filter::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--c-bg-glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--c-line-header); transform: translateY(calc(-1 * var(--bar-h))); transition: transform var(--dur-roll) var(--ease-out) }
 .filter[data-stuck]::before { transform: none }
 .filter[hidden], .app[hidden] { display: none }
-.filter__title { display: block; overflow: hidden; white-space: nowrap; max-width: 0; transform: translateY(-140%); font-weight: 800; font-size: 28px; line-height: 44px; letter-spacing: -0.05em; transition: max-width var(--dur-roll) var(--ease-out), transform var(--dur-roll) var(--ease-out), margin-right var(--dur-roll) var(--ease-out) }
-.filter[data-stuck] .filter__title { max-width: 120px; transform: none; margin-right: clamp(16px, 3vw, 40px) }
+/* The title travels the same distance, at the same pace, as the background
+   (the bar's height, --bar-h), so they arrive as one piece. The filters make room
+   for it first, quickly, and close up again after it has left. */
+.filter__title { display: block; white-space: nowrap; max-width: 0; transform: translateY(calc(-1 * var(--bar-h))); font-weight: 800; font-size: 28px; line-height: 44px; letter-spacing: -0.05em; transition: transform var(--dur-roll) var(--ease-out), max-width 0.2s ease 0.25s, margin-right 0.2s ease 0.25s }
+.filter[data-stuck] .filter__title { max-width: 120px; transform: none; margin-right: clamp(16px, 3vw, 40px); transition-delay: 0s }
 .filter__links { display: none }
 .filter__select { flex: 1; display: flex; align-items: center; gap: 12px; color: var(--c-muted) }
 /* On phones the small title takes the place of the "Show" label. */
@@ -27,7 +30,7 @@
 .filter__link[aria-pressed="true"] > span { border-bottom-color: var(--c-accent) }
 .filter__link:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px }
 @media (min-width: 720px) {
-  .filter { margin-bottom: 0 }
+  .filter { --bar-h: 61px; margin-bottom: 0 }
   .filter__links { display: flex; flex-wrap: wrap; gap: 0 clamp(14px, 2.5vw, 32px) }
   .filter__select { display: none }
 }
@@ -43,9 +46,9 @@
 .app__panel--icon { background: none; border-radius: 0; overflow: visible }
 .app__icon { position: absolute; inset: -12%; display: block }
 .app__panel--icon img { object-fit: contain; object-position: 50% 50%; max-width: none }
-/* Hover (mouse only, src/scripts/tilt.ts): the icon leans a little toward the cursor and lifts. */
-.app__icon[data-tilt-panel] { clip-path: none }
-.app__icon[data-tilting] { --s: 1.05 }
+/* Hover (mouse only, src/scripts/tilt.ts): the icon leans toward the cursor and lifts, more than the homepage tiles do. */
+.app__icon[data-tilt-panel] { clip-path: none; transform: perspective(600px) rotateX(calc(var(--rx, 0deg) * 2.2)) rotateY(calc(var(--ry, 0deg) * 2.2)) scale(var(--s, 1)) }
+.app__icon[data-tilting] { --s: 1.08 }
 .app__text { display: grid; gap: 6px; align-content: start; min-width: 0 }
 .app__name { font-weight: 600; font-size: var(--fs-row-title); line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance }
 .app__tagline { margin: 0; color: var(--c-text); font-size: var(--fs-body-s); line-height: 1.45; text-wrap: pretty }
