@@ -5,7 +5,7 @@
 import Base from '../layouts/Base.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Shot from '../components/Shot.astro';
-import { APPS_BY_FEATURED, appLink } from '../data/apps';
+import { APPS_BY_FEATURED, CATEGORIES, appLink } from '../data/apps';
 import { TINTS } from '../lib/shots.mjs';
 import tokens from '../styles/tokens.css?raw';
 import system from '../styles/system.css?raw';
@@ -33,6 +33,21 @@ const lead = APPS_BY_FEATURED[0]?.dateFeatured ? APPS_BY_FEATURED[0] : null;
         <h1 class="t-section links-head__title">Links<span class="t-accent">.</span></h1>
       </header>
 
+      <!-- Filter: text links from 720px up, a dropdown on phones. Without JavaScript every app shows. -->
+      <nav class="filter" aria-label="Filter apps" data-filter hidden>
+        <div class="filter__links">
+          {['All', ...CATEGORIES].map((c, i) => (
+            <button type="button" class="filter__link" data-filter-value={c} aria-pressed={i === 0 ? 'true' : 'false'}><span>{c}</span></button>
+          ))}
+        </div>
+        <label class="filter__select">
+          <span class="t-label">Show</span>
+          <select data-filter-select>
+            {['All', ...CATEGORIES].map((c) => <option value={c}>{c}</option>)}
+          </select>
+        </label>
+      </nav>
+
       <ul id="apps" class="apps">
         {
           APPS_BY_FEATURED.map((a, i) => {
@@ -42,7 +57,7 @@ const lead = APPS_BY_FEATURED[0]?.dateFeatured ? APPS_BY_FEATURED[0] : null;
             // The lead app shows its hero screenshot; every other app shows its icon.
             const icon = !isLead && a.icon;
             return (
-              <li class:list={['app', isLead && 'app--lead']}>
+              <li class:list={['app', isLead && 'app--lead']} data-categories={a.categories.join(',')}>
                 <a href={href} class:list={['app__panel', icon && 'app__panel--icon']} style={`--tint:var(${TINTS[i % TINTS.length]})`} tabindex="-1" aria-hidden="true">
                   {icon ? (
                     <Shot name={icon} alt="" widths={[128, 256, 512]} sizes="(max-width: 719px) 96px, 200px" eager={i < 4} />
@@ -69,4 +84,30 @@ const lead = APPS_BY_FEATURED[0]?.dateFeatured ? APPS_BY_FEATURED[0] : null;
     </main>
     <div class="container"><SiteFooter /></div>
   </div>
+
+  <script>
+    // The filter: show the apps in the chosen category. The choice is kept in
+    // the address (#music) so a filtered view can be linked to.
+    const nav = document.querySelector<HTMLElement>('[data-filter]');
+    if (nav) {
+      const links = [...nav.querySelectorAll<HTMLButtonElement>('[data-filter-value]')];
+      const select = nav.querySelector<HTMLSelectElement>('[data-filter-select]')!;
+      const apps = [...document.querySelectorAll<HTMLElement>('[data-categories]')];
+      const values = links.map((l) => l.dataset.filterValue!);
+
+      function show(value: string, remember = true) {
+        for (const a of apps) a.hidden = value !== 'All' && !a.dataset.categories!.split(',').includes(value);
+        for (const l of links) l.setAttribute('aria-pressed', String(l.dataset.filterValue === value));
+        select.value = value;
+        if (remember) history.replaceState(null, '', value === 'All' ? location.pathname : `#${value.toLowerCase()}`);
+      }
+
+      for (const l of links) l.addEventListener('click', () => show(l.dataset.filterValue!));
+      select.addEventListener('change', () => show(select.value));
+      const fromHash = () => show(values.find((v) => v.toLowerCase() === location.hash.slice(1).toLowerCase()) ?? 'All', false);
+      window.addEventListener('hashchange', fromHash);
+      nav.hidden = false;
+      fromHash();
+    }
+  </script>
 </Base>

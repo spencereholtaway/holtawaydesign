@@ -4,6 +4,10 @@
 // `null` means "not known yet": fill it in, don't guess. Images are paths
 // under src/assets/apps without the extension, as <Shot> takes them.
 
+/** The filters on /links, in the order they're shown (after "All"). */
+export const CATEGORIES = ['Mindfulness', 'Music', 'Games', 'Utilities', 'Local'] as const;
+export type Category = (typeof CATEGORIES)[number];
+
 export interface AppImage {
   /** e.g. "breathebody/01". */
   name: string;
@@ -22,6 +26,8 @@ export interface App {
   screenshots: AppImage[];
   /** e.g. "iPhone" or "Mac". */
   platform: string;
+  /** The filters on /links the app shows under. One or more. */
+  categories: Category[];
   /** "live" once it can be downloaded; /links then goes straight to the App Store. */
   status: 'live' | 'coming-soon' | null;
   appStoreUrl: string | null;
@@ -56,6 +62,7 @@ export const APP_LIST: App[] = [
       ['05', 'Works with your DAW. Pick StrumThumb as the MIDI input and hit record. A track’s MIDI input menu with StrumThumb selected.'],
     ]),
     platform: 'Mac',
+    categories: ['Music'],
     status: 'coming-soon',
     appStoreUrl: null,
     instagramUrl: null,
@@ -77,6 +84,7 @@ export const APP_LIST: App[] = [
       ['05', 'Works with your DAW. Pick DrumThumb as the MIDI input and hit record. A track’s MIDI input menu with DrumThumb selected.'],
     ]),
     platform: 'Mac',
+    categories: ['Music'],
     status: 'coming-soon',
     appStoreUrl: null,
     instagramUrl: null,
@@ -96,6 +104,7 @@ export const APP_LIST: App[] = [
       ['04', 'Designed for battery saving during a power outage. Asks PG&E for updates every 15 minutes. No maps, they like power too much. Dark mode saves battery on OLED screens. Not an official PG&E app.'],
     ]),
     platform: 'iPhone',
+    categories: ['Utilities', 'Local'],
     status: 'live',
     appStoreUrl: 'https://apps.apple.com/us/app/simple-outages-california/id6833879513',
     instagramUrl: null,
@@ -114,6 +123,7 @@ export const APP_LIST: App[] = [
       ['03', 'The right format. The right number of clicks. Lightweight and easy to use. No ads. No subscriptions. No bells and whistles. Just the coordinates you need for your project. Simple LatLon in satellite view.'],
     ]),
     platform: 'Mac',
+    categories: ['Utilities'],
     status: 'live',
     appStoreUrl: 'https://apps.apple.com/us/app/simple-latlon/id6833101798?mt=12',
     instagramUrl: null,
@@ -131,6 +141,7 @@ export const APP_LIST: App[] = [
       ['day', 'Fishing for Compliments: sailing in daylight'],
     ]),
     platform: 'iPhone, iPad, Mac, Apple TV',
+    categories: ['Mindfulness', 'Games'],
     status: 'live',
     appStoreUrl: 'https://apps.apple.com/us/app/fishing-for-compliments-isles/id6817132678',
     instagramUrl: null,
@@ -154,6 +165,7 @@ export const APP_LIST: App[] = [
       ['08', 'A paused breathing session with time remaining, and Resume and End buttons'],
     ]),
     platform: 'iPhone',
+    categories: ['Mindfulness'],
     status: 'live',
     appStoreUrl: 'https://apps.apple.com/us/app/breath-body/id6819162493',
     instagramUrl: null,
@@ -172,6 +184,7 @@ export const APP_LIST: App[] = [
       ['bus-details', 'My Bus SF stop details with the route map and the next three arrivals'],
     ]),
     platform: 'iPhone',
+    categories: ['Utilities', 'Local'],
     status: 'live',
     appStoreUrl: 'https://apps.apple.com/us/app/mybussf-2026/id6814334469',
     instagramUrl: null,
@@ -186,6 +199,7 @@ export const APP_LIST: App[] = [
     hero: { name: 'olivers-train/01', alt: 'Oliver’s Train — the view from the window' },
     screenshots: shots('olivers-train', [['01', 'Oliver’s Train — the view from the window']]),
     platform: 'iPhone',
+    categories: ['Mindfulness', 'Games'],
     status: 'live',
     appStoreUrl: 'https://apps.apple.com/us/app/olivers-train/id6818586303',
     instagramUrl: null,
@@ -204,6 +218,7 @@ export const APP_LIST: App[] = [
       ['03', 'Knock down all ten and a sign says nice things about you: a Yee-haw! score card with throws and aim'],
     ]),
     platform: 'iPhone',
+    categories: ['Games'],
     status: 'live',
     appStoreUrl: 'https://apps.apple.com/us/app/ping-pong-cowboy/id6816285942',
     instagramUrl: null,

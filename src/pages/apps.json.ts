@@ -25,6 +25,7 @@ export const GET: APIRoute = async ({ site }) => {
       hero: await withAlt(a.hero),
       screenshots: await Promise.all(a.screenshots.map(withAlt)),
       platform: a.platform,
+      categories: a.categories,
       status: a.status,
       appStoreUrl: a.appStoreUrl,
       instagramUrl: a.instagramUrl,
