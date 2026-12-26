@@ -9,11 +9,13 @@
 /* Filter: a dropdown on phones, text links from 720px. The bar stays at the
    top of the window as you scroll, edge to edge. Once the big heading has gone
    (data-stuck), a small "Links." slides in beside it. */
-.filter { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; margin: 0 calc(-1 * var(--bleed)) 8px; padding: 8px var(--bleed); border-bottom: 1px solid transparent; transition: background-color 0.2s ease, border-color 0.2s ease }
-.filter[data-stuck] { background: var(--c-bg-glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom-color: var(--c-line-header) }
+.filter { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; margin: 0 calc(-1 * var(--bleed)) 8px; padding: 8px var(--bleed); overflow: clip }
+/* The bar's background and the small title slide down from above when it pins, and back up when it lets go. */
+.filter::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--c-bg-glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--c-line-header); transform: translateY(-101%); transition: transform var(--dur-roll) var(--ease-out) }
+.filter[data-stuck]::before { transform: none }
 .filter[hidden], .app[hidden] { display: none }
-.filter__title { display: block; overflow: hidden; white-space: nowrap; max-width: 0; opacity: 0; font-weight: 800; font-size: 28px; line-height: 44px; letter-spacing: -0.05em; transition: max-width var(--dur-roll) var(--ease-out), opacity 0.25s ease, margin-right var(--dur-roll) var(--ease-out) }
-.filter[data-stuck] .filter__title { max-width: 120px; opacity: 1; margin-right: clamp(16px, 3vw, 40px) }
+.filter__title { display: block; overflow: hidden; white-space: nowrap; max-width: 0; transform: translateY(-140%); font-weight: 800; font-size: 28px; line-height: 44px; letter-spacing: -0.05em; transition: max-width var(--dur-roll) var(--ease-out), transform var(--dur-roll) var(--ease-out), margin-right var(--dur-roll) var(--ease-out) }
+.filter[data-stuck] .filter__title { max-width: 120px; transform: none; margin-right: clamp(16px, 3vw, 40px) }
 .filter__links { display: none }
 .filter__select { flex: 1; display: flex; align-items: center; gap: 12px; color: var(--c-muted) }
 /* On phones the small title takes the place of the "Show" label. */
@@ -39,7 +41,11 @@
    width); on phones the image is enlarged by that much so the icon itself
    lines up with the top of the row and the left edge of the page. */
 .app__panel--icon { background: none; border-radius: 0; overflow: visible }
-.app__panel--icon img { object-fit: contain; inset: -12%; width: 124%; height: 124%; max-width: none }
+.app__icon { position: absolute; inset: -12%; display: block }
+.app__panel--icon img { object-fit: contain; object-position: 50% 50%; max-width: none }
+/* Hover (mouse only, src/scripts/tilt.ts): the icon leans a little toward the cursor and lifts. */
+.app__icon[data-tilt-panel] { clip-path: none }
+.app__icon[data-tilting] { --s: 1.05 }
 .app__text { display: grid; gap: 6px; align-content: start; min-width: 0 }
 .app__name { font-weight: 600; font-size: var(--fs-row-title); line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance }
 .app__tagline { margin: 0; color: var(--c-text); font-size: var(--fs-body-s); line-height: 1.45; text-wrap: pretty }
@@ -56,7 +62,7 @@
   .app { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 0; border: 0; align-content: start }
   .app__panel { aspect-ratio: 4 / 3 }
   .app__panel--icon { background: var(--tint); border-radius: 14px; overflow: hidden }
-  .app__panel--icon img { inset: 15% 0; width: 100%; height: 70% }
+  .app__icon { inset: 15% 0 }
   .app--lead { grid-column: 1 / -1 }
   .app--lead .app__panel { aspect-ratio: 2 / 1 }
 }
