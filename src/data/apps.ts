@@ -87,7 +87,7 @@ export const APP_LIST: App[] = [
     slug: 'simpleoutage',
     name: 'Simple Outages',
     tagline: 'A super simple iPhone app for checking PG&E power outages, designed to save your battery while the power is out.',
-    icon: null,
+    icon: 'simpleoutage/icon',
     hero: { name: 'simpleoutage/01', alt: 'Lightweight, at-a-glance outage information. Simple Outages shows an unplanned outage at an address in Redwood City, with an estimated fix in 2 hours 32 minutes, when it started and how many customers are affected.' },
     screenshots: shots('simpleoutage', [
       ['01', 'Lightweight, at-a-glance outage information. Simple Outages shows an unplanned outage at an address in Redwood City, with an estimated fix in 2 hours 32 minutes, when it started and how many customers are affected.'],
@@ -106,7 +106,7 @@ export const APP_LIST: App[] = [
     slug: 'simplelatlon',
     name: 'Simple LatLon',
     tagline: 'A super simple Mac app that shows the latitude and longitude of any place as decimals, each with its own copy button.',
-    icon: null,
+    icon: 'simplelatlon/icon',
     hero: { name: 'simplelatlon/window', alt: 'Simple LatLon showing a map of Apple Park, with its latitude and longitude at the bottom of the window' },
     screenshots: shots('simplelatlon', [
       ['01', 'The simplest way to copy decimal coordinates to Xcode. The Simple LatLon window shows a map of San Francisco, a sidebar of saved locations, and the latitude and longitude at the bottom, next to the app icon.'],
@@ -124,7 +124,7 @@ export const APP_LIST: App[] = [
     slug: 'fishingforcompliments',
     name: 'Fishing for Compliments',
     tagline: 'A game with no finish line.',
-    icon: null,
+    icon: 'fishingforcompliments/icon',
     hero: { name: 'fishingforcompliments/isles', alt: 'Fishing for Compliments: Isles gameplay' },
     screenshots: shots('fishingforcompliments', [
       ['isles', 'Fishing for Compliments: Isles gameplay'],
@@ -141,7 +141,7 @@ export const APP_LIST: App[] = [
     slug: 'breathebody',
     name: 'Breath Body',
     tagline: 'Because breathwork apps should cost less than a cup of coffee, forever.',
-    icon: null,
+    icon: 'breathebody/icon',
     hero: { name: 'breathebody/01', alt: 'Breath Body guided breathing: the words “Breathe in” bend through glowing liquid shapes' },
     screenshots: shots('breathebody', [
       ['01', 'Breath Body guided breathing: the words “Breathe in” bend through glowing liquid shapes'],
@@ -164,7 +164,7 @@ export const APP_LIST: App[] = [
     slug: 'mybussf',
     name: 'My Bus SF',
     tagline: 'The bus app for San Franciscans who know where they’re going and how to get there.',
-    icon: null,
+    icon: 'mybussf/icon',
     hero: { name: 'mybussf/map', alt: 'My Bus SF — map' },
     screenshots: shots('mybussf', [
       ['saved-stops', 'My Bus SF Home Screen widgets showing arrival times at saved stops'],
@@ -182,7 +182,7 @@ export const APP_LIST: App[] = [
     slug: 'olivers-train',
     name: 'Oliver’s Train',
     tagline: 'A game you can’t win, lose, or cheat.',
-    icon: null,
+    icon: 'olivers-train/icon',
     hero: { name: 'olivers-train/01', alt: 'Oliver’s Train — the view from the window' },
     screenshots: shots('olivers-train', [['01', 'Oliver’s Train — the view from the window']]),
     platform: 'iPhone',
@@ -196,7 +196,7 @@ export const APP_LIST: App[] = [
     slug: 'pingpongcowboy',
     name: 'Ping Pong Cowboy',
     tagline: 'Remember when phones were toys?',
-    icon: null,
+    icon: 'pingpongcowboy/icon',
     hero: { name: 'pingpongcowboy/01', alt: 'Your floor has always wanted to be a bowling alley: AR bowling pins set up on a real floor through the iPhone camera, with a garden gnome' },
     screenshots: shots('pingpongcowboy', [
       ['01', 'Your floor has always wanted to be a bowling alley: AR bowling pins set up on a real floor through the iPhone camera, with a garden gnome'],
