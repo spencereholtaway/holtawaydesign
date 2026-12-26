@@ -9,7 +9,7 @@ Every app lives in one list, `APP_LIST` in `src/data/apps.ts`. The footers, `/li
 **Add an app**
 
 1. Put its images in `src/assets/apps/<slug>/` (icon, hero, screenshots).
-2. Add an entry to `APP_LIST`. Every field is required; use `null` for anything not known yet rather than guessing. Every image needs alt text.
+2. Add an entry to `APP_LIST`. Every field is required; use `null` for anything not known yet rather than guessing. Every image needs alt text. Give it one or more `categories` from `CATEGORIES` (the filters on `/links`).
 3. Add its page at `src/pages/<slug>.astro`, its path to `src/pages/sitemap.xml.ts`, a trailing-slash redirect in `netlify.toml`, and a line in `public/llms.txt`.
 
 **Feature an app** (after posting about it on Instagram)
