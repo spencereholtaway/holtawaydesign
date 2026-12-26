@@ -33,8 +33,11 @@ const lead = APPS_BY_FEATURED[0]?.dateFeatured ? APPS_BY_FEATURED[0] : null;
         <h1 class="t-section links-head__title">Links<span class="t-accent">.</span></h1>
       </header>
 
-      <!-- Filter: text links from 720px up, a dropdown on phones. Without JavaScript every app shows. -->
+      <!-- Filter: text links from 720px up, a dropdown on phones. Without JavaScript every app shows.
+           From 720px it stays at the top as you scroll, with a small "Links." in place of the big heading. -->
+      <div data-filter-top></div>
       <nav class="filter" aria-label="Filter apps" data-filter hidden>
+        <a href="#top" class="filter__title" tabindex="-1" aria-hidden="true">Links<span class="t-accent">.</span></a>
         <div class="filter__links">
           {['All', ...CATEGORIES].map((c, i) => (
             <button type="button" class="filter__link" data-filter-value={c} aria-pressed={i === 0 ? 'true' : 'false'}><span>{c}</span></button>
@@ -95,6 +98,10 @@ const lead = APPS_BY_FEATURED[0]?.dateFeatured ? APPS_BY_FEATURED[0] : null;
       const apps = [...document.querySelectorAll<HTMLElement>('[data-categories]')];
       const values = links.map((l) => l.dataset.filterValue!);
 
+      // Once the big heading has scrolled away, the bar is "stuck" and shows the small title.
+      const top = document.querySelector<HTMLElement>('[data-filter-top]')!;
+      new IntersectionObserver(([e]) => nav.toggleAttribute('data-stuck', !e.isIntersecting && e.boundingClientRect.top < 0)).observe(top);
+
       function show(value: string, remember = true) {
         for (const a of apps) a.hidden = value !== 'All' && !a.dataset.categories!.split(',').includes(value);
         for (const l of links) l.setAttribute('aria-pressed', String(l.dataset.filterValue === value));
@@ -102,8 +109,13 @@ const lead = APPS_BY_FEATURED[0]?.dateFeatured ? APPS_BY_FEATURED[0] : null;
         if (remember) history.replaceState(null, '', value === 'All' ? location.pathname : `#${value.toLowerCase()}`);
       }
 
-      for (const l of links) l.addEventListener('click', () => show(l.dataset.filterValue!));
-      select.addEventListener('change', () => show(select.value));
+      // Choosing a filter while scrolled down brings the start of the list back under the bar.
+      const choose = (value: string) => {
+        show(value);
+        if (nav.hasAttribute('data-stuck')) top.scrollIntoView();
+      };
+      for (const l of links) l.addEventListener('click', () => choose(l.dataset.filterValue!));
+      select.addEventListener('change', () => choose(select.value));
       const fromHash = () => show(values.find((v) => v.toLowerCase() === location.hash.slice(1).toLowerCase()) ?? 'All', false);
       window.addEventListener('hashchange', fromHash);
       nav.hidden = false;

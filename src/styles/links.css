@@ -9,7 +9,7 @@
 /* Filter: a dropdown on phones, text links from 720px. */
 .filter { margin-bottom: 16px }
 .filter[hidden], .app[hidden] { display: none }
-.filter__links { display: none }
+.filter__links, .filter__title { display: none }
 .filter__select { display: flex; align-items: center; gap: 12px; color: var(--c-muted) }
 .filter__select select { flex: 1; min-height: 48px; padding: 0 40px 0 14px; border: 1px solid var(--c-ink); border-radius: 0; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23111' stroke-width='1.8'%3E%3Cpath d='M1 1.5 6 6.5l5-5'/%3E%3C/svg%3E") no-repeat right 14px center; color: var(--c-ink); font: 500 var(--fs-ui) var(--font-sans); appearance: none; -webkit-appearance: none }
 .filter__link { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; font-size: var(--fs-ui); font-weight: 500; transition: color 0.2s ease }
@@ -20,6 +20,15 @@
 @media (min-width: 720px) {
   .filter__links { display: flex; flex-wrap: wrap; gap: 0 clamp(14px, 2.5vw, 32px) }
   .filter__select { display: none }
+  /* The bar stays at the top of the window as you scroll, edge to edge. Once
+     the big heading has gone (data-stuck), a small "Links." slides in beside
+     the filters. */
+  .filter { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; margin: 0 calc(-1 * var(--bleed)); padding: 8px var(--bleed); border-bottom: 1px solid transparent; transition: background-color 0.2s ease, border-color 0.2s ease }
+  .filter[data-stuck] { background: var(--c-bg-glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom-color: var(--c-line-header) }
+  .filter__title { display: block; overflow: hidden; white-space: nowrap; max-width: 0; opacity: 0; font-weight: 800; font-size: 28px; line-height: 44px; letter-spacing: -0.05em; transition: max-width var(--dur-roll) var(--ease-out), opacity 0.25s ease, margin-right var(--dur-roll) var(--ease-out) }
+  .filter[data-stuck] .filter__title { max-width: 120px; opacity: 1; margin-right: clamp(20px, 3vw, 40px) }
+  .apps { scroll-margin-top: 61px }
+  [data-filter-top] { scroll-margin-top: 0 }
 }
 
 .apps { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--c-ink) }
