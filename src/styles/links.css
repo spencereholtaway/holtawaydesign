@@ -10,6 +10,9 @@
 .app { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--c-line) }
 .app__panel { display: block; position: relative; overflow: hidden; aspect-ratio: 1; border-radius: 14px; background: var(--tint) }
 .app__panel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block }
+/* An app icon is shown whole: filling the square on phones, centred on the tint in the wider grid. */
+.app__panel--icon { background: none; border-radius: 0 }
+.app__panel--icon img { object-fit: contain }
 .app__text { display: grid; gap: 6px; align-content: start; min-width: 0 }
 .app__name { font-weight: 600; font-size: var(--fs-row-title); line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance }
 .app__tagline { margin: 0; color: var(--c-text); font-size: var(--fs-body-s); line-height: 1.45; text-wrap: pretty }
@@ -25,6 +28,8 @@
   .apps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(40px, 5vw, 72px) clamp(16px, 2vw, 28px); padding-top: clamp(24px, 3vw, 40px) }
   .app { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 0; border: 0; align-content: start }
   .app__panel { aspect-ratio: 4 / 3 }
+  .app__panel--icon { background: var(--tint); border-radius: 14px }
+  .app__panel--icon img { inset: 15% 0; width: 100%; height: 70% }
   .app--lead { grid-column: 1 / -1 }
   .app--lead .app__panel { aspect-ratio: 2 / 1 }
 }
