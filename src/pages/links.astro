@@ -61,9 +61,11 @@ const lead = APPS_BY_FEATURED[0]?.dateFeatured ? APPS_BY_FEATURED[0] : null;
             const icon = !isLead && a.icon;
             return (
               <li class:list={['app', isLead && 'app--lead']} data-categories={a.categories.join(',')}>
-                <a href={href} class:list={['app__panel', icon && 'app__panel--icon']} style={`--tint:var(${TINTS[i % TINTS.length]})`} tabindex="-1" aria-hidden="true">
+                <a href={href} class:list={['app__panel', icon && 'app__panel--icon']} style={`--tint:var(${TINTS[i % TINTS.length]})`} tabindex="-1" aria-hidden="true" data-tilt={icon ? '' : undefined}>
                   {icon ? (
-                    <Shot name={icon} alt="" widths={[128, 256, 512]} sizes="(max-width: 719px) 96px, 200px" eager={i < 4} />
+                    <span class="app__icon" data-tilt-panel>
+                      <Shot name={icon} alt="" widths={[128, 256, 512]} sizes="(max-width: 719px) 96px, 200px" eager={i < 4} />
+                    </span>
                   ) : (
                     <Shot name={a.hero.name} alt="" widths={[200, 400, 640, 960, 1280]} sizes={isLead ? '(max-width: 1100px) 92vw, 1250px' : '(max-width: 719px) 96px, (max-width: 1099px) 46vw, 420px'} eager={i < 4} />
                   )}
@@ -89,6 +91,9 @@ const lead = APPS_BY_FEATURED[0]?.dateFeatured ? APPS_BY_FEATURED[0] : null;
   </div>
 
   <script>
+    // Icons lean a little toward the cursor, like the homepage tiles.
+    import '../scripts/tilt';
+
     // The filter: show the apps in the chosen category. The choice is kept in
     // the address (#music) so a filtered view can be linked to.
     const nav = document.querySelector<HTMLElement>('[data-filter]');
