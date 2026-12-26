@@ -39,15 +39,10 @@ const lead = APPS_BY_FEATURED[0]?.dateFeatured ? APPS_BY_FEATURED[0] : null;
             const href = appLink(a);
             const toStore = href === a.appStoreUrl;
             const isLead = a === lead;
-            const icon = !isLead && a.icon;
             return (
               <li class:list={['app', isLead && 'app--lead']}>
-                <a href={href} class:list={['app__panel', icon && 'app__panel--icon']} style={`--tint:var(${TINTS[i % TINTS.length]})`} tabindex="-1" aria-hidden="true">
-                  {icon ? (
-                    <Shot name={icon} alt="" widths={[128, 256]} sizes="(max-width: 719px) 62px, 240px" />
-                  ) : (
-                    <Shot name={a.hero.name} alt="" widths={[200, 400, 640, 960, 1280]} sizes={isLead ? '(max-width: 1100px) 92vw, 1250px' : '(max-width: 719px) 96px, (max-width: 1099px) 46vw, 420px'} eager={i < 4} />
-                  )}
+                <a href={href} class="app__panel" style={`--tint:var(${TINTS[i % TINTS.length]})`} tabindex="-1" aria-hidden="true">
+                  <Shot name={a.hero.name} alt="" widths={[200, 400, 640, 960, 1280]} sizes={isLead ? '(max-width: 1100px) 92vw, 1250px' : '(max-width: 719px) 96px, (max-width: 1099px) 46vw, 420px'} eager={i < 4} />
                 </a>
                 <div class="app__text">
                   <a href={href} class="app__name">{a.name}</a>

@@ -10,8 +10,6 @@
 .app { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--c-line) }
 .app__panel { display: block; position: relative; overflow: hidden; aspect-ratio: 1; border-radius: 14px; background: var(--tint) }
 .app__panel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block }
-/* An app icon sits whole on the tint instead of being cropped to fill it. */
-.app__panel--icon img { inset: 18%; width: 64%; height: 64%; object-fit: contain }
 .app__text { display: grid; gap: 6px; align-content: start; min-width: 0 }
 .app__name { font-weight: 600; font-size: var(--fs-row-title); line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance }
 .app__tagline { margin: 0; color: var(--c-text); font-size: var(--fs-body-s); line-height: 1.45; text-wrap: pretty }
